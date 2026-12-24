@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" class="loading-wallpaper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TabMark</title>
+    <link rel="icon" type="image/png" href="/images/favicon.png" />
+    <style>
+      /* 确保在侧边栏模式下立即隐藏页脚和欢迎语 */
+      @media (max-width: 480px), (max-height: 600px), (min-width: 100px) {
+        footer {
+          display: none !important;
+        }
+        #welcome-message,
+        .welcome-search-container {
+          display: none !important;
+          height: 0 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+        .search-container {
+          margin-top: 2rem !important;
+          margin-bottom: 1rem !important;
+        }
+        .bookmarks-container {
+          width: 100% !important;
+          max-width: 100% !important;
+        }
+        main {
+          width: 100% !important;
+        }
+        #bookmarks-list {
+          width: 100% !important;
+          max-width: 100% !important;
+        }
+      }
+
+      html:has(body.is-sidepanel) footer,
+      html:has(body.is-sidepanel) #welcome-message,
+      html:has(body.is-sidepanel) .welcome-search-container {
+        display: none !important;
+      }
+
+      html:has(body.is-sidepanel) .bookmarks-container {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      html:has(body.is-sidepanel) .search-container {
+        margin-top: 2rem !important;
+        margin-bottom: 1rem !important;
+      }
+    </style>
+  </head>
+  <body class="h-screen flex flex-col is-sidepanel">
+    <div id="app"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
