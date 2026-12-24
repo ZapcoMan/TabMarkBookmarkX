@@ -34,6 +34,21 @@ TabMark 将收藏夹变成新标签页，让你收藏的书签一目了然、整
 ### 使用教程
 https://cooing-loganberry-b74.notion.site/TabMark-Bookmark-New-Tab-7a083a74f84e4bb48345e389c1e53717
 
+### 开发与构建（Vue 3 + TypeScript）
+
+项目已使用 Vue 3 + TypeScript + Vite + CRXJS 重写，使用 pnpm 管理依赖（开发文档见 `docs/`）：
+
+```bash
+pnpm install          # 安装依赖
+pnpm dev              # 开发模式（Vite + CRXJS）
+pnpm typecheck        # vue-tsc 类型检查
+pnpm test             # vitest 单元测试
+pnpm build            # 类型检查并构建到 dist/
+pnpm verify           # 校验 dist 产物与版本号 1.246
+```
+
+在 Chrome/Edge 打开 `chrome://extensions`，开启开发者模式后加载 `dist/` 目录即可。
+
 ### 反馈建议
 
 **微信交流群**
