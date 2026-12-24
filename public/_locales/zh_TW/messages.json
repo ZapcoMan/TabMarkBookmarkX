@@ -705,6 +705,30 @@
         "message": "顯示歡迎訊息",
         "description": "顯示歡迎訊息選項"
     },
+    "enableCustomWelcomeMessage": {
+        "message": "自訂歡迎訊息",
+        "description": "自訂歡迎訊息選項"
+    },
+    "customWelcomeMessageLabel": {
+        "message": "歡迎訊息範本",
+        "description": "自訂歡迎訊息輸入框標籤"
+    },
+    "customWelcomeMessageHint": {
+        "message": "使用 {greeting} 表示時段問候，{name} 表示使用者名稱，例如：{greeting}，{name}！留空將使用預設歡迎訊息。",
+        "description": "自訂歡迎訊息範本說明"
+    },
+    "welcomeUserNameLabel": {
+        "message": "自訂使用者名稱",
+        "description": "自訂使用者名稱輸入框標籤"
+    },
+    "welcomeUserNamePlaceholder": {
+        "message": "留空使用預設使用者名稱",
+        "description": "自訂使用者名稱輸入框佔位提示"
+    },
+    "welcomeUserNameHint": {
+        "message": "僅替換預設歡迎訊息中的使用者名稱，時段問候前綴保持不變。",
+        "description": "自訂使用者名稱說明"
+    },
     "showFooter": {
         "message": "顯示頁尾",
         "description": "顯示頁尾選項"
