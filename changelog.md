@@ -1,5 +1,44 @@
 # Changelog
 
+## v1.248
+
+### 新增 / 改动
+
+- 设置「布局设置 → 界面元素显示 → 显示欢迎语」新增「自定义欢迎语」开关与模板输入框：开启后可输入整句欢迎语模板，支持 `{greeting}`（按时间显示早上好/下午好/晚上好）与 `{name}`（用户名）变量，例如 `{greeting}, {name}!`；模板非空时按渲染结果显示，留空时回退默认欢迎语。
+- 关闭自定义欢迎语时显示「自定义用户名」输入框：仅替换默认欢迎语「时段问候, 用户名!」中的用户名，时段问候前缀保持不变；留空时优先沿用旧 `localStorage.userName`，最后回退默认 `Sowhale`，兼容历史用户数据。
+- 新增同步设置项 `enableCustomWelcomeMessage`、`customWelcomeMessage`、`welcomeUserName`，并在 `src/utils/welcome.ts` 抽离欢迎语模板与用户名解析纯函数；欢迎语时段问候按分钟刷新，点击欢迎语改名仍可用并同步写入 `chrome.storage.sync` 与 `localStorage`，开启自定义整句时点击不触发改名弹窗。
+- 补齐 9 种语言（de / en / es / fr / ja / ko / zh_CN / zh_HK / zh_TW）欢迎语自定义设置文案；为设置页输入框、标签与提示补充浅色、深色与 `prefers-color-scheme: auto` 样式。
+- 扩展「设置 → 关于」的「源代码」链接更新为 `https://github.com/ZapcoMan/TabMarkBookmarkX`，「官方网站」链接与显示地址更新为 `https://zapcoman.github.io/TabMarkBookmarkX/`；`README.md`、`docs/README.md`、`docs/migration-v1.246.md` 补充本项目仓库地址并修正上游地址来源表述，保留上游项目 TabMark-Bookmark-New-Tab 的致谢与归属。
+- 新标签页左侧书签树标题简化为 `TabMarkX`；官网首屏与页脚版本徽章、README 版本行与 `verify` 注释同步更新为 `1.248`。
+
+### 修复
+
+- 修复浅色主题（`data-theme="light"` 以及 `auto` 跟随系统浅色）下点击必应壁纸、预设壁纸或上传壁纸后新标签页背景不变化的问题：将 `body.has-wallpaper` 壁纸背景规则通用化并在浅色/深色/自动主题统一生效。
+- 修复新标签页左侧文件夹树在 Vue 嵌套 `li` 结构下样式错乱的问题：外层 `li` 改为分组容器，仅高亮当前 `.folder-item` 行，修正文件夹名省略号、展开箭头定位、子列表缩进与激活态波及子级的问题，并适配暗色主题。
+- 调整侧边栏文件夹项缩进，补充展开按钮 `role`、`aria-label` 与行 `title` 可访问性属性。
+
+### 性能与工程
+
+- 欢迎语解析逻辑抽离为无副作用的纯函数，设置读取继续走 `SYNC_KEYS` 自动同步并在缺省时由 `SYNC_DEFAULTS` 兜底；无新增运行时依赖。
+- 发布流程继续使用 `release-node.yml`：`v*` tag 触发 pnpm frozen-lockfile 安装、类型检查、单元测试、构建与产物校验，从 `changelog.md` 顶部段落提取 Release 正文并上传 `TabMarkBookmarkX-<tag>.zip`；`pages.yml` 在 `site/**` 变更推送 `master` 时部署官网。
+- 版本号 `1.248` 一次同步至 `manifest.json`、`package.json`、`scripts/verify-dist.mjs`、功能提示与关于页版本回退值、官网两处版本徽章、README 与 changelog；历史 `v1.247`、`v1.246` 基线 tag 保持不动。
+
+### 测试与质量
+
+- 本地门禁：`pnpm typecheck` 通过；`pnpm test`（5 个测试文件 / 17 个用例，新增 `src/tests/welcome.test.ts` 5 个用例与 `storage.test.ts` 默认值断言）通过；`pnpm build` 通过；`pnpm verify` 通过（`dist/manifest.json` 版本 `1.248`、images=70、locales=9）。
+- 提交规范：本次新增与修改的每个文件均以单独提交记录（一次提交仅含一个文件）。
+- 发布核验：推送 `github` remote 后通过 GitHub API 与线上地址核验 Release zip 资产、Release 正文、Actions 运行状态与 Pages 部署结果。
+
+### 破坏性变更 BREAKING
+
+- 无。新增 3 个同步设置项默认值为关闭/空字符串，原有 `showWelcomeMessage`、`localStorage.userName` 与用户名交互保持兼容，用户无需迁移数据。
+
+### 边界 / 未实测
+
+- 真实 Chrome/Edge 加载 `dist/` 后的欢迎语模板渲染、设置页输入框在深浅主题下的视觉效果与窗口缩放表现需人工目测确认；本次仅完成解析逻辑单测、类型检查、构建与静态产物校验。
+- GitHub Pages 沿用仓库 `Settings → Pages → Build and deployment → Source = GitHub Actions` 配置；新环境需手动开启，开启前 Pages 工作流可能因 `configure-pages` 失败。
+- 官网 `site/` 本次同步版本徽章与功能文案，未在真实浏览器重新做视觉走查。
+
 ## v1.247
 
 ### 新增 / 改动
