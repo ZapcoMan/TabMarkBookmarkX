@@ -585,6 +585,30 @@
         "message": "Mostrar Mensaje de Bienvenida",
         "description": "Opción para mostrar mensaje de bienvenida"
     },
+    "enableCustomWelcomeMessage": {
+        "message": "Activar mensaje de bienvenida personalizado",
+        "description": "Opción para activar el mensaje de bienvenida personalizado"
+    },
+    "customWelcomeMessageLabel": {
+        "message": "Mensaje de bienvenida",
+        "description": "Etiqueta del campo de mensaje de bienvenida personalizado"
+    },
+    "customWelcomeMessageHint": {
+        "message": "Usa {greeting} para el saludo según la hora y {name} para el nombre de usuario, por ejemplo: {greeting}, {name}! Déjalo vacío para usar el mensaje de bienvenida predeterminado.",
+        "description": "Ayuda de la plantilla del mensaje de bienvenida personalizado"
+    },
+    "welcomeUserNameLabel": {
+        "message": "Nombre de usuario personalizado",
+        "description": "Etiqueta del campo de nombre de usuario personalizado"
+    },
+    "welcomeUserNamePlaceholder": {
+        "message": "Déjalo vacío para usar el nombre predeterminado",
+        "description": "Marcador del campo de nombre de usuario personalizado"
+    },
+    "welcomeUserNameHint": {
+        "message": "Solo reemplaza el nombre de usuario en el mensaje de bienvenida predeterminado; el prefijo de saludo según la hora no cambia.",
+        "description": "Ayuda del nombre de usuario personalizado"
+    },
     "showFooter": {
         "message": "Mostrar Pie de Página",
         "description": "Opción para mostrar pie de página"
