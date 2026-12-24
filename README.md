@@ -56,29 +56,5 @@ pnpm verify           # 校验 dist 产物与版本号 1.247
 
 在 Chrome/Edge 打开 `chrome://extensions`，开启开发者模式后加载 `dist/` 目录即可。
 
-### 官网静态页与 GitHub Pages 设置
-
-官网源码位于 `site/`，为自包含静态 HTML/CSS（无构建步骤、无外部 CDN 依赖），由 `.github/workflows/pages.yml` 在 `master` 分支 `site/**` 变更时自动部署；推送 `v*` tag 则由 `.github/workflows/release-node.yml` 执行类型检查、测试、构建、校验并发布包含 `dist` zip 的 GitHub Release。
-
-首次启用 GitHub Pages 的步骤（需仓库管理员在 GitHub 网页操作）：
-
-1. 打开仓库 `Settings → Pages`；
-2. 在 `Build and deployment` 中将 `Source` 选择为 **GitHub Actions** 并保存；
-3. 向 `master` 推送 `site/` 变更，或在仓库 `Actions` 页面手动运行 `Deploy site to GitHub Pages`（支持 `workflow_dispatch`）；
-4. 等待 workflow 完成后访问官网：https://zapcoman.github.io/TabMarkBookmarkX/ ；
-5. 如需自定义域名，可在 `Settings → Pages → Custom domain` 填写域名并配置 DNS，同时更新 `site/` 中的站点链接。
-
-### 反馈建议
-
-**微信交流群**
-
-<img src="https://raw.githubusercontent.com/Alanrk/blogimg/main/IMG_4528.JPG" width="300" />
-
-**赞赏码**
-
-如果你觉得这个项目对你有帮助，可以请我喝杯咖啡~
-
-<img src="https://raw.githubusercontent.com/Alanrk/blogimg/main/IMG_4250.JPG" width="300" />
 
 
-邮箱：hello@ainewtab.app
