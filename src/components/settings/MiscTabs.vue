@@ -205,7 +205,7 @@ async function openShortcutsPage(): Promise<void> {
         {{ t('aboutDescription', 'TabMarkBookmarkX 是一个简洁、高效的书签管理扩展，帮助您更好地组织和访问您的网络收藏。') }}
       </p>
       <div class="about-links">
-        <a href="https://github.com/Alanrk/TabMark-Bookmark-New-Tab" target="_blank" rel="noopener noreferrer" class="about-link">
+        <a href="https://github.com/ZapcoMan/TabMarkBookmarkX" target="_blank" rel="noopener noreferrer" class="about-link">
           <IconSvg name="code" />
           <span>{{ t('sourceCode', '源代码') }}</span>
         </a>
@@ -227,8 +227,8 @@ async function openShortcutsPage(): Promise<void> {
           <span>{{ t('feedbacks', '反馈建议') }}</span>
         </a>
         <p class="official-website">
-          <a href="https://www.ainewtab.app" target="_blank" rel="noopener noreferrer">
-            <span>{{ t('officialWebsite', '官方网站') }}</span>: https://www.ainewtab.app
+          <a href="https://zapcoman.github.io/TabMarkBookmarkX/" target="_blank" rel="noopener noreferrer">
+            <span>{{ t('officialWebsite', '官方网站') }}</span>: https://zapcoman.github.io/TabMarkBookmarkX/
           </a>
         </p>
       </div>
