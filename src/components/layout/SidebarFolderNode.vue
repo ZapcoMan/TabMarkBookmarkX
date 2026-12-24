@@ -59,10 +59,10 @@ function toggleExpand(event: Event): void {
     :data-title="displayTitle"
     :data-depth="depth ?? 0"
   >
-    <div class="folder-item" :style="{ paddingLeft: `${((depth ?? 0) * 16) + 4}px` }" @click="handleClick">
+    <div class="folder-item" :style="{ paddingLeft: `${((depth ?? 0) * 16) + 12}px` }" :title="displayTitle" @click="handleClick">
       <span class="material-icons mr-2"><IconSvg name="folder" /></span>
       <span class="folder-label">{{ displayTitle }}</span>
-      <span v-if="hasSubfolders" class="material-icons ml-auto folder-toggle" @click="toggleExpand">
+      <span v-if="hasSubfolders" class="material-icons ml-auto folder-toggle" role="button" aria-label="展开或收起子文件夹" @click="toggleExpand">
         <IconSvg :name="expanded ? 'expand_less' : 'chevron_right'" />
       </span>
     </div>
