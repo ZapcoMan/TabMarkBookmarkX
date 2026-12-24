@@ -1,6 +1,6 @@
 # TabMarkBookmarkX v1.246 迁移文档（原生 JS → Vue 3 + TypeScript）
 
-本项目 TabMarkBookmarkX 是基于上游项目 TabMark-Bookmark-New-Tab 二次开发完成的版本，上游项目地址（取自扩展「设置 → 关于」中的源代码链接）：https://github.com/Alanrk/TabMark-Bookmark-New-Tab
+本项目 TabMarkBookmarkX 是基于上游项目 TabMark-Bookmark-New-Tab 二次开发完成的版本，上游项目地址：https://github.com/Alanrk/TabMark-Bookmark-New-Tab
 
 本文件记录 `v1.246` 基线与 Vue 3 + TypeScript 重写的对照约定，确保功能、UI、存储 key、消息协议与国际化保持兼容。
 
