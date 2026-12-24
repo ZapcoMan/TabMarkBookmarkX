@@ -1,9 +1,9 @@
 {
-  "name": "tabmark-bookmark-new-tab",
+  "name": "tabmarkbookmarkx",
   "version": "1.246",
   "private": true,
   "type": "module",
-  "description": "TabMark - 你的书签，值得被重新看见 (Vue 3 + TypeScript)",
+  "description": "TabMarkBookmarkX - 你的书签，值得被重新看见 (Vue 3 + TypeScript)",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
