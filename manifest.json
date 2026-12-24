@@ -5,7 +5,7 @@
   "description": "__MSG_extDescription__",
   "default_locale": "en",
   "chrome_url_overrides": {
-    "newtab": "src/index.html"
+    "newtab": "src/newtab/index.html"
   },
   "permissions": [
     "bookmarks",
@@ -35,32 +35,31 @@
     "128": "images/icon-128.png"
   },
   "background": {
-    "service_worker": "src/background.js"
+    "service_worker": "src/background/index.ts",
+    "type": "module"
   },
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["src/content.js"]
+      "js": ["src/content/content.ts"]
     },
     {
       "matches": ["<all_urls>"],
-      "js": ["src/sidepanel-navigation.js"],
+      "js": ["src/content/sidepanel-navigation.ts"],
       "run_at": "document_end"
     }
   ],
   "web_accessible_resources": [
     {
       "resources": [
-        "_favicon/*", 
-        "src/fonts/*",
-        "images/sider-icon/*",
+        "_favicon/*",
         "images/*"
       ],
       "matches": ["<all_urls>"]
     }
   ],
   "side_panel": {
-    "default_path": "src/sidepanel.html",
+    "default_path": "src/sidepanel/index.html",
     "default_width": 430
   },
   "commands": {
