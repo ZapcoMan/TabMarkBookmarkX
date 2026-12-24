@@ -29,7 +29,6 @@ const tabs: TabDef[] = [
   { key: 'bookmark-management', labelKey: 'bookmarkManagementTab', fallback: '书签管理' },
   { key: 'wheel-switching', labelKey: 'wheelSwitchingTab', fallback: '滚轮切换' },
   { key: 'shortcuts', labelKey: 'shortcutsTab', fallback: '快捷键' },
-  { key: 'donate', labelKey: 'donateTab', fallback: '支持我们' },
   { key: 'about', labelKey: 'aboutTab', fallback: '关于' },
 ];
 
