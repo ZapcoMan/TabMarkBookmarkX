@@ -30,7 +30,7 @@ async function copyQr(): Promise<void> {
 
 function downloadQr(): void {
   if (!dataUrl.value) return;
-  downloadDataUrl(dataUrl.value, `${(ui.qrDialog.title || 'tabmark-qr').slice(0, 30)}.png`);
+  downloadDataUrl(dataUrl.value, `${(ui.qrDialog.title || 'tabmarkbookmarkx-qr').slice(0, 30)}.png`);
 }
 
 function close(): void {
