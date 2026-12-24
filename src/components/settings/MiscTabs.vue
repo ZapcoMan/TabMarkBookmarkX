@@ -19,12 +19,12 @@ const ui = useUiStore();
 const manifestVersion = (() => {
   try {
     if (typeof chrome !== 'undefined' && chrome.runtime?.getManifest) {
-      return chrome.runtime.getManifest().version || '1.246';
+      return chrome.runtime.getManifest().version || '1.247';
     }
   } catch {
     // ignore
   }
-  return '1.246';
+  return '1.247';
 })();
 
 const versionLabel = computed(() => {
