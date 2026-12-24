@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import {
+  collectBookmarkUrls,
+  findNodeById,
+  flattenBookmarks,
+  getBookmarkTitle,
+  getDomain,
+  isInternalUrl,
+  normalizeUrl,
+  sortByIndex,
+} from '@/utils/bookmarks';
+import type { BookmarkNode } from '@/shared/types';
+
+const tree: BookmarkNode = {
+  id: '0',
+  title: '',
+  children: [
+    {
+      id: '1',
+      parentId: '0',
+      title: 'Bookmarks Bar',
+      children: [
+        { id: '10', parentId: '1', index: 1, title: 'B', url: 'https://b.example.com/path' },
+        {
+          id: '11',
+          parentId: '1',
+          index: 0,
+          title: 'Folder',
+          children: [{ id: '12', parentId: '11', title: 'A', url: 'https://a.example.com/' }],
+        },
+      ],
+    },
+  ],
+};
+
+describe('bookmark utils', () => {
+  it('flattens bookmarks and collects folder urls', () => {
+    const flat = flattenBookmarks([tree]);
+    expect(flat.map((item) => item.id)).toEqual(['10', '12']);
+    expect(collectBookmarkUrls(tree)).toEqual(['https://b.example.com/path', 'https://a.example.com/']);
+  });
+
+  it('finds nodes, sorts by index and extracts domain', () => {
+    expect(findNodeById([tree], '11')?.title).toBe('Folder');
+    const bar = tree.children?.[0];
+    expect(sortByIndex(bar?.children ?? []).map((item) => item.id)).toEqual(['11', '10']);
+    expect(getDomain('https://www.github.com/foo')).toBe('github.com');
+    expect(getDomain('not a url')).toBe('not a url');
+  });
+
+  it('normalizes urls and detects internal schemes', () => {
+    expect(normalizeUrl('example.com')).toBe('https://example.com');
+    expect(normalizeUrl('https://example.com')).toBe('https://example.com');
+    expect(isInternalUrl('chrome://history')).toBe(true);
+    expect(isInternalUrl('chrome-extension://abc/page.html')).toBe(true);
+    expect(isInternalUrl('https://example.com')).toBe(false);
+    expect(getBookmarkTitle('', 'https://www.example.com/a')).toBe('example.com');
+  });
+});
