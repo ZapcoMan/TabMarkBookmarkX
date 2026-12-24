@@ -2285,3 +2285,119 @@ html[data-theme="dark"] #categories-list .folder-toggle:hover {
         background-color: rgba(255, 255, 255, 0.12);
     }
 }
+
+/* ===== 欢迎语自定义设置 ===== */
+#welcome-message-settings {
+    margin-bottom: 1rem;
+    padding: 0.25rem 0.75rem 0.75rem;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+    transition: background-color 0.2s;
+}
+
+#welcome-message-settings .setting-option {
+    margin-bottom: 0.5rem;
+    padding: 0.5rem 0;
+    background-color: transparent;
+}
+
+#welcome-message-settings .setting-option:hover {
+    background-color: transparent;
+}
+
+.welcome-setting-label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.welcome-setting-input {
+    width: 100%;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #111827;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.welcome-setting-input::placeholder {
+    color: #9ca3af;
+}
+
+.welcome-setting-input:focus {
+    border-color: #10b981;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+.welcome-setting-hint {
+    margin: 6px 0 0;
+    color: #6b7280;
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.welcome-text-custom {
+    cursor: default;
+}
+
+[data-theme="dark"] #welcome-message-settings {
+    background-color: #2d2d2d;
+}
+
+[data-theme="dark"] #welcome-message-settings .setting-option,
+[data-theme="dark"] #welcome-message-settings .setting-option:hover {
+    background-color: transparent;
+}
+
+[data-theme="dark"] .welcome-setting-label {
+    color: #e5e7eb;
+}
+
+[data-theme="dark"] .welcome-setting-input {
+    background-color: #404040;
+    border-color: #555555;
+    color: #f9fafb;
+}
+
+[data-theme="dark"] .welcome-setting-input::placeholder {
+    color: #9ca3af;
+}
+
+[data-theme="dark"] .welcome-setting-hint {
+    color: #9ca3af;
+}
+
+@media (prefers-color-scheme: dark) {
+    html[data-theme="auto"] #welcome-message-settings {
+        background-color: #2d2d2d;
+    }
+
+    html[data-theme="auto"] #welcome-message-settings .setting-option,
+    html[data-theme="auto"] #welcome-message-settings .setting-option:hover {
+        background-color: transparent;
+    }
+
+    html[data-theme="auto"] .welcome-setting-label {
+        color: #e5e7eb;
+    }
+
+    html[data-theme="auto"] .welcome-setting-input {
+        background-color: #404040;
+        border-color: #555555;
+        color: #f9fafb;
+    }
+
+    html[data-theme="auto"] .welcome-setting-input::placeholder {
+        color: #9ca3af;
+    }
+
+    html[data-theme="auto"] .welcome-setting-hint {
+        color: #9ca3af;
+    }
+}
