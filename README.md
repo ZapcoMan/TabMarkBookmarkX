@@ -5,7 +5,9 @@
 > - 上游项目地址（扩展「设置 → 关于 → 源代码」中的链接）：https://github.com/Alanrk/TabMark-Bookmark-New-Tab
 > - 本项目在上游版本基础上使用 Vue 3 + TypeScript + Vite 进行了重写，并进行了个性化调整（如移除设置中的赞赏入口）。
 
-## 项目网站: www.ainewtab.app
+## 项目官网（GitHub Pages）: https://zapcoman.github.io/TabMarkBookmarkX/
+
+> 上游项目网站：www.ainewtab.app
 
 TabMarkBookmarkX 将收藏夹变成新标签页，让你收藏的书签一目了然、整洁高效，快速直达你最需要的网站和资源。搭配智能 AI 搜索，更快找到你想要的答案。支持 Chrome 和 Edge。
 
@@ -14,8 +16,8 @@ TabMarkBookmarkX 将收藏夹变成新标签页，让你收藏的书签一目了
 ## 请注意由于chrome 商店新的条款要求，拓展不允许同时修改新标签页和搜索功能，故chrome 商店版本暂时无法更新
 
 - chrome 商店版本：1.243（实际为 1.241 版本，为 1.242 版本回滚）
-- Edge版本：1.246
-- GitHub 版本：1.246
+- Edge版本：1.247
+- GitHub 版本：1.247
 
 ## 主要功能
 
@@ -49,10 +51,22 @@ pnpm dev              # 开发模式（Vite + CRXJS）
 pnpm typecheck        # vue-tsc 类型检查
 pnpm test             # vitest 单元测试
 pnpm build            # 类型检查并构建到 dist/
-pnpm verify           # 校验 dist 产物与版本号 1.246
+pnpm verify           # 校验 dist 产物与版本号 1.247
 ```
 
 在 Chrome/Edge 打开 `chrome://extensions`，开启开发者模式后加载 `dist/` 目录即可。
+
+### 官网静态页与 GitHub Pages 设置
+
+官网源码位于 `site/`，为自包含静态 HTML/CSS（无构建步骤、无外部 CDN 依赖），由 `.github/workflows/pages.yml` 在 `master` 分支 `site/**` 变更时自动部署；推送 `v*` tag 则由 `.github/workflows/release-node.yml` 执行类型检查、测试、构建、校验并发布包含 `dist` zip 的 GitHub Release。
+
+首次启用 GitHub Pages 的步骤（需仓库管理员在 GitHub 网页操作）：
+
+1. 打开仓库 `Settings → Pages`；
+2. 在 `Build and deployment` 中将 `Source` 选择为 **GitHub Actions** 并保存；
+3. 向 `master` 推送 `site/` 变更，或在仓库 `Actions` 页面手动运行 `Deploy site to GitHub Pages`（支持 `workflow_dispatch`）；
+4. 等待 workflow 完成后访问官网：https://zapcoman.github.io/TabMarkBookmarkX/ ；
+5. 如需自定义域名，可在 `Settings → Pages → Custom domain` 填写域名并配置 DNS，同时更新 `site/` 中的站点链接。
 
 ### 反馈建议
 
