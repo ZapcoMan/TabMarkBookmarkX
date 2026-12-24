@@ -15,6 +15,12 @@ describe('storage compatibility', () => {
     expect(SYNC_DEFAULTS.bookmarkContainerWidth).toBe(85);
     expect(SYNC_DEFAULTS.openInNewTab).toBe(true);
     expect(SYNC_DEFAULTS.sidepanelOpenInSidepanel).toBe(false);
+    expect(SYNC_KEYS).toContain('enableCustomWelcomeMessage');
+    expect(SYNC_KEYS).toContain('customWelcomeMessage');
+    expect(SYNC_KEYS).toContain('welcomeUserName');
+    expect(SYNC_DEFAULTS.enableCustomWelcomeMessage).toBe(false);
+    expect(SYNC_DEFAULTS.customWelcomeMessage).toBe('');
+    expect(SYNC_DEFAULTS.welcomeUserName).toBe('');
   });
 
   it('returns defaults outside chrome extension context', async () => {
