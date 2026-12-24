@@ -744,6 +744,30 @@
         "message": "显示欢迎语",
         "description": "显示欢迎语选项"
     },
+    "enableCustomWelcomeMessage": {
+        "message": "自定义欢迎语",
+        "description": "自定义欢迎语选项"
+    },
+    "customWelcomeMessageLabel": {
+        "message": "欢迎语模板",
+        "description": "自定义欢迎语输入框标签"
+    },
+    "customWelcomeMessageHint": {
+        "message": "使用 {greeting} 表示时段问候，{name} 表示用户名，例如：{greeting}，{name}！留空将使用默认欢迎语。",
+        "description": "自定义欢迎语模板说明"
+    },
+    "welcomeUserNameLabel": {
+        "message": "自定义用户名",
+        "description": "自定义用户名输入框标签"
+    },
+    "welcomeUserNamePlaceholder": {
+        "message": "留空使用默认用户名",
+        "description": "自定义用户名输入框占位提示"
+    },
+    "welcomeUserNameHint": {
+        "message": "仅替换默认欢迎语中的用户名，时段问候前缀保持不变。",
+        "description": "自定义用户名说明"
+    },
     "showFooter": {
         "message": "显示页脚",
         "description": "显示页脚选项"
