@@ -1475,6 +1475,16 @@ body .default-folders-tabs.sidebar-expanded {
   background-color: #363636;
 }
 
+/* 暗色模式下所有设置项卡片（含链接打开方式、搜索设置等）的通用适配 */
+[data-theme="dark"] .setting-option {
+  background-color: #2d2d2d;
+  color: #e5e7eb;
+}
+
+[data-theme="dark"] .setting-option:hover {
+  background-color: #363636;
+}
+
 /* 搜索设置面板样式 */
 .search-suggestions-settings {
   background: #f8f9fa;
