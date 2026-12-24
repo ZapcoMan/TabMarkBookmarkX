@@ -196,33 +196,6 @@ async function openShortcutsPage(): Promise<void> {
     </div>
   </div>
 
-  <div id="donate-settings" class="settings-tab-content" :class="{ active: activeTab === 'donate' }">
-    <h3 class="settings-modal-subtitle">{{ t('donateTitle', '支持 TabMark 开发') }}</h3>
-    <p class="donate-description">
-      {{ t('donateDescription', '如果您觉得 TabMark 有用，请考虑支持它的持续开发。您的贡献将帮助我们改进扩展并添加新功能。') }}
-    </p>
-    <div class="donate-options">
-      <div class="donate-option">
-        <h4 class="donate-option-title">{{ t('wechatDonateTitle', '微信支付') }}</h4>
-        <div class="donate-qrcode-container">
-          <img src="/images/wechat-donate.png" alt="WeChat Donate QR Code" class="donate-qrcode" />
-          <p class="donate-qrcode-text">{{ t('scanQRCodeToDonate', '扫描二维码赞赏') }}</p>
-        </div>
-      </div>
-    </div>
-    <div class="donate-list-container">
-      <a
-        href="https://cooing-loganberry-b74.notion.site/Tabmark-1af1ee1c3b3a80d7b268fda1c74f0404"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="donate-list-button"
-      >
-        <span>{{ t('donateListLink', '查看赞赏列表') }}</span>
-      </a>
-    </div>
-    <p class="donate-thank-you">{{ t('thankYouForSupport', '感谢您的支持！') }}</p>
-  </div>
-
   <div id="about-settings" class="settings-tab-content" :class="{ active: activeTab === 'about' }">
     <h3 class="settings-modal-subtitle">{{ t('aboutTitle', '关于 TabMark') }}</h3>
     <div class="about-content">
