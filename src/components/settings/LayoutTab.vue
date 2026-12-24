@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import SettingSwitch from '@/components/common/SettingSwitch.vue';
 import { t } from '@/shared/i18n';
 import { useSettingsStore } from '@/stores/settings';
+import { MAX_WELCOME_MESSAGE_LENGTH, MAX_WELCOME_USER_NAME_LENGTH } from '@/utils/welcome';
 
 defineProps<{ active: boolean }>();
 const settingsStore = useSettingsStore();
@@ -23,6 +24,7 @@ function setNumber(key: 'bookmarkWidth' | 'bookmarkCardHeight' | 'bookmarkContai
 function setBool(
   key:
     | 'showWelcomeMessage'
+    | 'enableCustomWelcomeMessage'
     | 'showFooter'
     | 'showHistoryLink'
     | 'showDownloadsLink'
@@ -31,6 +33,16 @@ function setBool(
   value: boolean,
 ): void {
   void settingsStore.update(key, value);
+}
+
+function setWelcomeMessage(event: Event): void {
+  const value = (event.target as HTMLInputElement).value.slice(0, MAX_WELCOME_MESSAGE_LENGTH);
+  void settingsStore.update('customWelcomeMessage', value);
+}
+
+function setWelcomeUserName(event: Event): void {
+  const value = (event.target as HTMLInputElement).value.slice(0, MAX_WELCOME_USER_NAME_LENGTH);
+  void settingsStore.update('welcomeUserName', value);
 }
 </script>
 
@@ -114,6 +126,48 @@ function setBool(
         :model-value="settingsStore.settings.showWelcomeMessage"
         @update:model-value="setBool('showWelcomeMessage', $event)"
       />
+      <div id="welcome-message-settings" class="welcome-message-settings">
+        <SettingSwitch
+          id="enable-custom-welcome-message"
+          :label="t('enableCustomWelcomeMessage', '自定义欢迎语')"
+          :model-value="settingsStore.settings.enableCustomWelcomeMessage === true"
+          @update:model-value="setBool('enableCustomWelcomeMessage', $event)"
+        />
+        <template v-if="settingsStore.settings.enableCustomWelcomeMessage === true">
+          <label class="welcome-setting-label" for="custom-welcome-message">
+            {{ t('customWelcomeMessageLabel', '欢迎语模板') }}
+          </label>
+          <input
+            id="custom-welcome-message"
+            type="text"
+            class="welcome-setting-input"
+            :maxlength="MAX_WELCOME_MESSAGE_LENGTH"
+            :value="settingsStore.settings.customWelcomeMessage"
+            placeholder="{greeting}, {name}!"
+            @input="setWelcomeMessage"
+          />
+          <p class="welcome-setting-hint">
+            {{ t('customWelcomeMessageHint', '使用 {greeting} 表示时段问候，{name} 表示用户名，例如：{greeting}，{name}！留空将使用默认欢迎语。') }}
+          </p>
+        </template>
+        <template v-else>
+          <label class="welcome-setting-label" for="welcome-user-name">
+            {{ t('welcomeUserNameLabel', '自定义用户名') }}
+          </label>
+          <input
+            id="welcome-user-name"
+            type="text"
+            class="welcome-setting-input"
+            :maxlength="MAX_WELCOME_USER_NAME_LENGTH"
+            :value="settingsStore.settings.welcomeUserName"
+            :placeholder="t('welcomeUserNamePlaceholder', '留空使用默认用户名')"
+            @input="setWelcomeUserName"
+          />
+          <p class="welcome-setting-hint">
+            {{ t('welcomeUserNameHint', '仅替换默认欢迎语中的用户名，时段问候前缀保持不变。') }}
+          </p>
+        </template>
+      </div>
       <SettingSwitch
         id="show-footer"
         :label="t('showFooter', '显示页脚')"
