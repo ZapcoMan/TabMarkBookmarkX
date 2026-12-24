@@ -567,6 +567,30 @@
         "message": "Afficher le Message de Bienvenue",
         "description": "Option pour afficher le message de bienvenue"
     },
+    "enableCustomWelcomeMessage": {
+        "message": "Activer le message de bienvenue personnalisé",
+        "description": "Option pour activer le message de bienvenue personnalisé"
+    },
+    "customWelcomeMessageLabel": {
+        "message": "Message de bienvenue",
+        "description": "Libellé du champ de message de bienvenue personnalisé"
+    },
+    "customWelcomeMessageHint": {
+        "message": "Utilisez {greeting} pour le salut selon l'heure et {name} pour le nom d'utilisateur, par exemple : {greeting}, {name} ! Laissez vide pour utiliser le message de bienvenue par défaut.",
+        "description": "Aide du modèle de message de bienvenue personnalisé"
+    },
+    "welcomeUserNameLabel": {
+        "message": "Nom d'utilisateur personnalisé",
+        "description": "Libellé du champ de nom d'utilisateur personnalisé"
+    },
+    "welcomeUserNamePlaceholder": {
+        "message": "Laissez vide pour utiliser le nom par défaut",
+        "description": "Texte indicatif du champ de nom d'utilisateur personnalisé"
+    },
+    "welcomeUserNameHint": {
+        "message": "Remplace uniquement le nom d'utilisateur dans le message de bienvenue par défaut ; le préfixe de salut selon l'heure reste inchangé.",
+        "description": "Aide du nom d'utilisateur personnalisé"
+    },
     "showFooter": {
         "message": "Afficher le Pied de Page",
         "description": "Option pour afficher le pied de page"
