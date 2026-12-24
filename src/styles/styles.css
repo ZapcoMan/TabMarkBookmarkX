@@ -134,7 +134,10 @@ main.flex-1 {
   background-color: #1c1c1c !important;
 }
 
-[data-theme="dark"] body.has-wallpaper {
+/* 壁纸背景（浅色、深色与跟随系统都需要生效） */
+body.has-wallpaper,
+html[data-theme="light"] body.has-wallpaper,
+html[data-theme="dark"] body.has-wallpaper {
   background-color: transparent !important;
   background-image: var(--wallpaper-image) !important;
   background-size: cover !important;
