@@ -197,12 +197,12 @@ async function openShortcutsPage(): Promise<void> {
   </div>
 
   <div id="about-settings" class="settings-tab-content" :class="{ active: activeTab === 'about' }">
-    <h3 class="settings-modal-subtitle">{{ t('aboutTitle', '关于 TabMark') }}</h3>
+    <h3 class="settings-modal-subtitle">{{ t('aboutTitle', '关于 TabMarkBookmarkX') }}</h3>
     <div class="about-content">
-      <img src="/images/logo.svg" alt="TabMark Logo" class="about-logo" />
+      <img src="/images/logo.svg" alt="TabMarkBookmarkX Logo" class="about-logo" />
       <p class="about-version">{{ versionLabel }}</p>
       <p class="about-description">
-        {{ t('aboutDescription', 'TabMark 是一个简洁、高效的书签管理扩展，帮助您更好地组织和访问您的网络收藏。') }}
+        {{ t('aboutDescription', 'TabMarkBookmarkX 是一个简洁、高效的书签管理扩展，帮助您更好地组织和访问您的网络收藏。') }}
       </p>
       <div class="about-links">
         <a href="https://github.com/Alanrk/TabMark-Bookmark-New-Tab" target="_blank" rel="noopener noreferrer" class="about-link">
