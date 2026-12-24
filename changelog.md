@@ -8,7 +8,7 @@
 - 新增 `site/` 自包含静态官网：首屏 Hero、功能 Bento、安装指南、上游与链接说明、深浅主题自适应与响应式布局；官网首屏与页脚展示 `v1.247`，并保存官方站点地址 `https://zapcoman.github.io/TabMarkBookmarkX/`。
 - 新增 `.github/workflows/pages.yml`：`master` 分支下 `site/**` 变更或手动 `workflow_dispatch` 时，通过 GitHub Actions 部署 `site/` 到 GitHub Pages。
 - 新增 `.github/workflows/release-node.yml`：推送 `v*` tag 触发 pnpm frozen-lockfile 安装、类型检查、单元测试、构建、产物校验，并打包 `TabMarkBookmarkX-<tag>.zip` 发布 GitHub Release。
-- 设置中心移除「赞赏 / 支持我们」入口：移除设置侧栏 `donate` 标签及对应赞赏面板（微信赞赏二维码、查看赞赏列表链接、感谢文案）。
+- 设置中心移除「支持我们」入口：移除设置侧栏 `donate` 标签及对应面板内容。
 
 ### 修复
 
@@ -29,7 +29,7 @@
 ### 破坏性变更 BREAKING
 
 - 扩展与页面显示名称由 TabMark 更名为 TabMarkBookmarkX；内部 `chrome.storage` / `localStorage` key、消息 action 与用户书签数据保持兼容，无需迁移。
-- 设置中心不再提供赞赏/支持我们入口。
+- 设置中心不再提供「支持我们」入口。
 
 ### 边界 / 未实测
 
