@@ -3,8 +3,9 @@
 本目录用于存放 TabMarkBookmarkX 项目的开发与迁移文档。
 
 - 官方站点（GitHub Pages）：https://zapcoman.github.io/TabMarkBookmarkX/
+- 本项目仓库：https://github.com/ZapcoMan/TabMarkBookmarkX
 - 官方站点源码：`site/`（自包含静态 HTML/CSS，无构建步骤、无外部 CDN 依赖）
-- 上游项目：TabMark-Bookmark-New-Tab（https://github.com/Alanrk/TabMark-Bookmark-New-Tab ），本项目基于上游项目二次开发完成，上游地址取自扩展「设置 → 关于」中的源代码链接
+- 上游项目：TabMark-Bookmark-New-Tab（https://github.com/Alanrk/TabMark-Bookmark-New-Tab ），本项目基于上游项目二次开发完成，保留上游项目的致谢与归属
 - 发布记录：仓库根目录 `changelog.md`
 - `migration-v1.246.md`：旧版原生 JS 扩展向 Vue 3 + TypeScript + Vite + CRXJS 重写的功能与协议对照文档（v1.246 基线迁移说明；v1.247 完成品牌更名与发布配置）
 
