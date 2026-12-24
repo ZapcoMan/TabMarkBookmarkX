@@ -661,6 +661,30 @@
         "message": "ウェルカムメッセージを表示",
         "description": "ウェルカムメッセージ表示オプション"
     },
+    "enableCustomWelcomeMessage": {
+        "message": "カスタムウェルカムメッセージを有効にする",
+        "description": "カスタムウェルカムメッセージを有効にするオプション"
+    },
+    "customWelcomeMessageLabel": {
+        "message": "ウェルカムメッセージ",
+        "description": "カスタムウェルカムメッセージ入力欄のラベル"
+    },
+    "customWelcomeMessageHint": {
+        "message": "{greeting} は時間帯のあいさつ、{name} はユーザー名に置き換わります（例：{greeting}、{name}！）。空欄の場合は既定のウェルカムメッセージを使用します。",
+        "description": "カスタムウェルカムメッセージのヒント"
+    },
+    "welcomeUserNameLabel": {
+        "message": "カスタムユーザー名",
+        "description": "カスタムユーザー名入力欄のラベル"
+    },
+    "welcomeUserNamePlaceholder": {
+        "message": "空欄の場合は既定の名前を使用します",
+        "description": "カスタムユーザー名入力欄のプレースホルダー"
+    },
+    "welcomeUserNameHint": {
+        "message": "既定のウェルカムメッセージ内のユーザー名のみを置き換えます。時間帯のあいさつは変わりません。",
+        "description": "カスタムユーザー名のヒント"
+    },
     "showFooter": {
         "message": "フッターを表示",
         "description": "フッター表示オプション"
