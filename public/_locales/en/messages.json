@@ -692,6 +692,30 @@
         "message": "Show Welcome Message",
         "description": "Show welcome message option"
     },
+    "enableCustomWelcomeMessage": {
+        "message": "Enable custom welcome message",
+        "description": "Enable custom welcome message option"
+    },
+    "customWelcomeMessageLabel": {
+        "message": "Welcome message",
+        "description": "Custom welcome message input label"
+    },
+    "customWelcomeMessageHint": {
+        "message": "Use {greeting} for the time-based greeting and {name} for the user name, for example: {greeting}, {name}! Leave empty to use the default welcome message.",
+        "description": "Custom welcome message template hint"
+    },
+    "welcomeUserNameLabel": {
+        "message": "Custom user name",
+        "description": "Custom user name input label"
+    },
+    "welcomeUserNamePlaceholder": {
+        "message": "Leave empty to use the default name",
+        "description": "Custom user name input placeholder"
+    },
+    "welcomeUserNameHint": {
+        "message": "Only replaces the user name in the default welcome message; the time-based greeting prefix stays unchanged.",
+        "description": "Custom user name hint"
+    },
     "showFooter": {
         "message": "Show Footer",
         "description": "Show footer option"
