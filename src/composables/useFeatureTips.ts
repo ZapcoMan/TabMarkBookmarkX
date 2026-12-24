@@ -76,13 +76,13 @@ export function useFeatureTips() {
     } catch {
       lastVersion = '0.0.0';
     }
-    let currentVersion = '1.247';
+    let currentVersion = '1.248';
     try {
       if (typeof chrome !== 'undefined' && chrome.runtime?.getManifest) {
         currentVersion = chrome.runtime.getManifest().version || currentVersion;
       }
     } catch {
-      currentVersion = '1.247';
+      currentVersion = '1.248';
     }
     if (compareVersion(currentVersion, lastVersion) > 0) {
       queue = FEATURES.filter((item) => {
