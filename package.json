@@ -2,6 +2,7 @@
   "name": "tabmarkbookmarkx",
   "version": "1.247",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "TabMarkBookmarkX - 你的书签，值得被重新看见 (Vue 3 + TypeScript)",
   "scripts": {
