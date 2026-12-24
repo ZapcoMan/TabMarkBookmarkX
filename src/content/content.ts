@@ -85,10 +85,10 @@ function autoFillAiSite(): void {
 }
 
 function initContentScript(): void {
-  if (document.getElementById('tabmark-extension-root')) return;
+  if (document.getElementById('tabmarkbookmarkx-extension-root')) return;
 
   const extensionContainer = document.createElement('div');
-  extensionContainer.id = 'tabmark-extension-root';
+  extensionContainer.id = 'tabmarkbookmarkx-extension-root';
   extensionContainer.style.setProperty('all', 'initial');
   document.documentElement.appendChild(extensionContainer);
   const shadow = extensionContainer.attachShadow({ mode: 'open' });
@@ -171,7 +171,7 @@ function initContentScript(): void {
   floatingButton.id = 'floating-button';
   const buttonIcon = document.createElement('img');
   buttonIcon.className = 'floating-button-icon';
-  buttonIcon.alt = 'TabMark';
+  buttonIcon.alt = 'TabMarkBookmarkX';
   buttonIcon.src = iconUrl('images/icon-48.png');
   floatingButton.appendChild(buttonIcon);
   floatingButton.appendChild(tooltip);
@@ -315,7 +315,7 @@ function initContentScript(): void {
       const roots = fallback?.bookmarks ?? [];
       if (roots.length > 0) renderBookmarkItems(roots);
     } catch (error) {
-      console.warn('[TabMark content] refreshBookmarks failed:', error);
+      console.warn('[TabMarkBookmarkX content] refreshBookmarks failed:', error);
     }
   }
 
