@@ -661,6 +661,30 @@
         "message": "환영 메시지 표시",
         "description": "환영 메시지 표시 옵션"
     },
+    "enableCustomWelcomeMessage": {
+        "message": "사용자 지정 환영 메시지 사용",
+        "description": "사용자 지정 환영 메시지 사용 옵션"
+    },
+    "customWelcomeMessageLabel": {
+        "message": "환영 메시지",
+        "description": "사용자 지정 환영 메시지 입력란 레이블"
+    },
+    "customWelcomeMessageHint": {
+        "message": "{greeting}은(는) 시간대 인사말, {name}은(는) 사용자 이름으로 바뀝니다(예: {greeting}, {name}!). 비워 두면 기본 환영 메시지를 사용합니다.",
+        "description": "사용자 지정 환영 메시지 안내"
+    },
+    "welcomeUserNameLabel": {
+        "message": "사용자 지정 사용자 이름",
+        "description": "사용자 지정 사용자 이름 입력란 레이블"
+    },
+    "welcomeUserNamePlaceholder": {
+        "message": "비워 두면 기본 이름을 사용합니다",
+        "description": "사용자 지정 사용자 이름 입력란 자리 표시자"
+    },
+    "welcomeUserNameHint": {
+        "message": "기본 환영 메시지의 사용자 이름만 바꾸며 시간대 인사말 접두사는 그대로 유지됩니다.",
+        "description": "사용자 지정 사용자 이름 안내"
+    },
     "showFooter": {
         "message": "푸터 표시",
         "description": "푸터 표시 옵션"
