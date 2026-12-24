@@ -135,7 +135,7 @@ async function toggleSidePanel(): Promise<void> {
 
 async function handleOpenMultipleTabsAndGroup(request: MessageRequest): Promise<Record<string, unknown>> {
   const urls = Array.isArray(request.urls) ? (request.urls as string[]) : [];
-  const groupName = typeof request.groupName === 'string' ? request.groupName : 'TabMark';
+  const groupName = typeof request.groupName === 'string' ? request.groupName : 'TabMarkBookmarkX';
   const uniqueUrls = urls.filter((url) => typeof url === 'string' && url.length > 0 && !openingTabs.has(url));
   if (uniqueUrls.length === 0) {
     return { success: false, error: 'No URLs to open' };
