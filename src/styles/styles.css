@@ -2136,3 +2136,152 @@ body .default-folders-tabs.sidebar-expanded {
     border-color: var(--primary-color, #10b981);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
+
+/* ===== 新标签页左侧书签树（Vue 嵌套 li 结构适配） ===== */
+#categories-list {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    --folder-text-color: #334155;
+    --folder-hover-bg: #f0f0f0;
+    --folder-active-bg: #10b981;
+    --folder-active-text-color: #ffffff;
+}
+
+html[data-theme="dark"] #categories-list {
+    --folder-text-color: #e5e7eb;
+    --folder-hover-bg: #404040;
+}
+
+@media (prefers-color-scheme: dark) {
+    html[data-theme="auto"] #categories-list {
+        --folder-text-color: #e5e7eb;
+        --folder-hover-bg: #404040;
+    }
+}
+
+#categories-list ul {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#categories-list li.folder-item-container > ul {
+    margin-top: 0.25rem;
+}
+
+/* 外层 li 只作为分组容器，覆盖旧版平铺结构下的 flex/内边距规则 */
+#categories-list li.folder-item-container {
+    display: block;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 0;
+    margin: 0;
+    max-width: none;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    background-color: transparent;
+    color: var(--folder-text-color);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: default;
+    user-select: none;
+}
+
+#categories-list li.folder-item-container:hover {
+    background-color: transparent;
+}
+
+/* 旧规则会给带 bg-emerald-500 的 li 整块（含子级）上色，这里只高亮当前行 */
+#categories-list li.folder-item-container.bg-emerald-500 {
+    background-color: transparent;
+    color: var(--folder-text-color);
+}
+
+#categories-list .folder-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 2rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.625rem;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    color: var(--folder-text-color);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+#categories-list .folder-item:hover {
+    background-color: var(--folder-hover-bg);
+}
+
+#categories-list li.folder-item-container.bg-emerald-500 > .folder-item,
+#categories-list li.folder-item-container.bg-emerald-500 > .folder-item:hover {
+    background-color: var(--folder-active-bg);
+    color: var(--folder-active-text-color);
+}
+
+#categories-list li.folder-item-container.bg-emerald-500 > .folder-item .folder-label,
+#categories-list li.folder-item-container.bg-emerald-500 > .folder-item .material-icons {
+    color: var(--folder-active-text-color);
+}
+
+#categories-list .folder-item .material-icons {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.5rem;
+    font-family: inherit;
+    vertical-align: middle;
+    line-height: 1;
+    color: inherit;
+    overflow: visible;
+}
+
+#categories-list .folder-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-right: 0;
+    color: inherit;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#categories-list .folder-toggle,
+#categories-list .folder-item .material-icons.folder-toggle {
+    position: static;
+    flex: 0 0 auto;
+    margin-left: auto;
+    margin-right: 0;
+    padding: 2px;
+    border-radius: 6px;
+    cursor: pointer;
+    opacity: 0.85;
+}
+
+#categories-list .folder-toggle:hover {
+    background-color: rgba(15, 23, 42, 0.08);
+    opacity: 1;
+}
+
+#categories-list li.folder-item-container.bg-emerald-500 > .folder-item .folder-toggle:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+html[data-theme="dark"] #categories-list .folder-toggle:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+    html[data-theme="auto"] #categories-list .folder-toggle:hover {
+        background-color: rgba(255, 255, 255, 0.12);
+    }
+}
