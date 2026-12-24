@@ -43,7 +43,7 @@
 
 ### 新增 / 改动
 
-- 项目品牌正式更名为 **TabMarkBookmarkX**：更新 `manifest.json`、`package.json`、界面标题与 Logo、关于页面、内容脚本及 9 种语言文案；`README.md` 与 `docs/README.md` 写明本项目基于上游项目 [TabMark-Bookmark-New-Tab](https://github.com/Alanrk/TabMark-Bookmark-New-Tab) 二次开发完成，并记录取自「设置 → 关于 → 源代码」的上游地址。
+- 项目品牌正式更名为 **TabMarkBookmarkX**：更新 `manifest.json`、`package.json`、界面标题与 Logo、关于页面、内容脚本及 9 种语言文案；`Project.md` 与 `docs/Project.md` 写明本项目基于上游项目 [TabMark-Bookmark-New-Tab](https://github.com/Alanrk/TabMark-Bookmark-New-Tab) 二次开发完成，并记录取自「设置 → 关于 → 源代码」的上游地址。
 - 新增 `site/` 自包含静态官网：首屏 Hero、功能 Bento、安装指南、上游与链接说明、深浅主题自适应与响应式布局；官网首屏与页脚展示 `v1.247`，并保存官方站点地址 `https://zapcoman.github.io/TabMarkBookmarkX/`。
 - 新增 `.github/workflows/pages.yml`：`master` 分支下 `site/**` 变更或手动 `workflow_dispatch` 时，通过 GitHub Actions 部署 `site/` 到 GitHub Pages。
 - 新增 `.github/workflows/release-node.yml`：推送 `v*` tag 触发 pnpm frozen-lockfile 安装、类型检查、单元测试、构建、产物校验，并打包 `TabMarkBookmarkX-<tag>.zip` 发布 GitHub Release。
@@ -79,7 +79,7 @@
 
 ### 新增 / 改动
 
-- 同步扩展版本号至 `1.246`：`manifest.json`、`package.json`、`package-lock.json`、`README.md`。
+- 同步扩展版本号至 `1.246`：`manifest.json`、`package.json`、`package-lock.json`、`Project.md`。
 - 建立 `v1.246` 基线快照，作为后续 Vue 3 + TypeScript 重写的对照锚点。
 
 ### 修复
