@@ -19,3 +19,12 @@
 ### 边界 / 未实测
 
 - 暗色设置项样式修复需在 Chrome/Edge 重新加载扩展后人工目测确认。
+
+### Vue 3 + TypeScript 重写
+
+- 全量代码迁移为 Vue 3 SFC + TypeScript + Vite + `@crxjs/vite-plugin`，包管理与依赖库切换为 pnpm / `sortablejs` / `qrcode` / `lodash-es`。
+- 新增 `src/shared`（类型、存储、消息、i18n、图标、搜索引擎）、`src/stores`（设置、主题、书签、搜索、快捷链接、壁纸、UI）、`src/composables`（打开方式、拖拽、虚拟滚动、手势、功能提示）、`src/components` 与 `src/tests`。
+- 保留全部旧 `chrome.storage.sync/local` 与 `localStorage` key、`chrome.runtime` 消息 action、`_locales` 9 种语言与样式加载顺序；修复 `getDefaultBookmarkId` 未声明变量、`lastViewedFolder` 读写存储区不一致等问题。
+- 清理未引用的 `onboarding.js`、`navigation-handler.js`、`default-icon.png`、重复 `src/_locales/zh_CN` 与旧 `package-lock.json`。
+- 质量门禁：`pnpm typecheck`、`pnpm test`（4 个测试文件）、`pnpm build`、`pnpm verify`。
+- 边界：扩展真实浏览器加载与交互需在 `chrome://extensions` 加载 `dist` 人工确认；自动填充 AI 站点输入框等站点相关行为随站点 DOM 变化可能失效。
