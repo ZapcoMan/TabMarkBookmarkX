@@ -56,5 +56,11 @@ pnpm verify           # 校验 dist 产物与版本号 1.247
 
 在 Chrome/Edge 打开 `chrome://extensions`，开启开发者模式后加载 `dist/` 目录即可。
 
+## 开源协议
+
+本项目采用 [MIT License](./LICENSE) 开源。
+
+> 说明：上游项目仓库（https://github.com/Alanrk/TabMark-Bookmark-New-Tab ）未包含许可证文件。本项目中的原创代码与文档以 MIT 协议发布；源自上游的代码、素材及名称相关权利仍归上游作者所有，使用时请同时尊重上游项目的相关声明。
+
 
 
