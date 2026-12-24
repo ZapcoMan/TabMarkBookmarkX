@@ -27,6 +27,6 @@ export function applyI18nAttributes(root: ParentNode = document): void {
 
 export function applyDocumentI18n(): void {
   applyI18nAttributes(document);
-  const title = t('extName', 'TabMark');
+  const title = t('extName', 'TabMarkBookmarkX');
   if (title) document.title = title;
 }
