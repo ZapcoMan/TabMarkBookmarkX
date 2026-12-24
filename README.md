@@ -6,7 +6,7 @@
 > - 上游项目地址：https://github.com/Alanrk/TabMark-Bookmark-New-Tab
 > - 本项目在上游版本基础上使用 Vue 3 + TypeScript + Vite 进行了重写，并进行了个性化调整。
 
-## 项目官网（GitHub Pages）: https://zapcoman.github.io/TabMarkBookmarkX/
+> 项目官网（GitHub Pages）: https://zapcoman.github.io/TabMarkBookmarkX/
 
 > 上游项目网站：www.ainewtab.app
 
