@@ -8,6 +8,7 @@
 - 上游项目：TabMark-Bookmark-New-Tab（https://github.com/Alanrk/TabMark-Bookmark-New-Tab ），本项目基于上游项目二次开发完成，保留上游项目的致谢与归属
 - 发布记录：仓库根目录 `changelog.md`
 - `migration-v1.246.md`：旧版原生 JS 扩展向 Vue 3 + TypeScript + Vite + CRXJS 重写的功能与协议对照文档（v1.246 基线迁移说明；v1.247 完成品牌更名与发布配置）
+- `readme-legacy.md`：根目录 `README.md` 重写前的旧版说明归档（含 Chrome 商店版本说明、使用教程、开发构建与旧版开源协议说明）
 
 ## 官网静态页设置方法（GitHub Pages）
 
