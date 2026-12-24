@@ -1,6 +1,6 @@
 import type { SyncSettings } from './types';
 
-export const APP_NAME = 'TabMark';
+export const APP_NAME = 'TabMarkBookmarkX';
 export const SIDEPANEL_PATH = 'src/sidepanel/index.html';
 export const NEWTAB_PATH = 'src/newtab/index.html';
 
