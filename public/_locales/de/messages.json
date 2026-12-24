@@ -645,6 +645,30 @@
         "message": "Willkommensnachricht anzeigen",
         "description": "Option zum Anzeigen der Willkommensnachricht"
     },
+    "enableCustomWelcomeMessage": {
+        "message": "Benutzerdefinierte Begrüßung aktivieren",
+        "description": "Option zum Aktivieren der benutzerdefinierten Begrüßung"
+    },
+    "customWelcomeMessageLabel": {
+        "message": "Begrüßungstext",
+        "description": "Beschriftung des Eingabefelds für die benutzerdefinierte Begrüßung"
+    },
+    "customWelcomeMessageHint": {
+        "message": "Verwende {greeting} für die tageszeitabhängige Begrüßung und {name} für den Benutzernamen, z. B.: {greeting}, {name}! Leer lassen, um die Standardbegrüßung zu verwenden.",
+        "description": "Hinweis zur Vorlage für die benutzerdefinierte Begrüßung"
+    },
+    "welcomeUserNameLabel": {
+        "message": "Benutzerdefinierter Benutzername",
+        "description": "Beschriftung des Eingabefelds für den benutzerdefinierten Benutzernamen"
+    },
+    "welcomeUserNamePlaceholder": {
+        "message": "Leer lassen für den Standardnamen",
+        "description": "Platzhalter für den benutzerdefinierten Benutzernamen"
+    },
+    "welcomeUserNameHint": {
+        "message": "Ersetzt nur den Benutzernamen in der Standardbegrüßung; das Begrüßungspräfix bleibt unverändert.",
+        "description": "Hinweis zum benutzerdefinierten Benutzernamen"
+    },
     "showFooter": {
         "message": "Fußzeile anzeigen",
         "description": "Option zum Anzeigen der Fußzeile"
