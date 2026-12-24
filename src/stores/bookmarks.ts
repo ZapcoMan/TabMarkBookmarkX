@@ -237,7 +237,7 @@ export const useBookmarksStore = defineStore('bookmarks', () => {
     await sendMessage({
       action: 'openMultipleTabsAndGroup',
       urls,
-      groupName: getDefaultTitle(node.id, node.title) || 'TabMark',
+      groupName: getDefaultTitle(node.id, node.title) || 'TabMarkBookmarkX',
     });
     return urls.length;
   }
