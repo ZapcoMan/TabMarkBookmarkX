@@ -70,6 +70,9 @@ export interface SyncSettings {
   bookmarkContainerWidth: number;
   showSearchBox: boolean;
   showWelcomeMessage: boolean;
+  enableCustomWelcomeMessage: boolean;
+  customWelcomeMessage: string;
+  welcomeUserName: string;
   showFooter: boolean;
   showHistoryLink: boolean;
   showDownloadsLink: boolean;
