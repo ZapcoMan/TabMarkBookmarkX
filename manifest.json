@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TabMark-Bookmark New Tab",
-  "version": "1.245",
+  "version": "1.246",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
   "chrome_url_overrides": {
