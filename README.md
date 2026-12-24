@@ -3,7 +3,7 @@
 > **二次开发说明**：本项目 **TabMarkBookmarkX** 是基于上游项目 **TabMark-Bookmark-New-Tab** 二次开发完成的，感谢上游作者的贡献。
 >
 > - 上游项目地址（扩展「设置 → 关于 → 源代码」中的链接）：https://github.com/Alanrk/TabMark-Bookmark-New-Tab
-> - 本项目在上游版本基础上使用 Vue 3 + TypeScript + Vite 进行了重写，并进行了个性化调整（如移除设置中的赞赏入口）。
+> - 本项目在上游版本基础上使用 Vue 3 + TypeScript + Vite 进行了重写，并进行了个性化调整。
 
 ## 项目官网（GitHub Pages）: https://zapcoman.github.io/TabMarkBookmarkX/
 
