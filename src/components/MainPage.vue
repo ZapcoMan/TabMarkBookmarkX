@@ -420,7 +420,8 @@ onBeforeUnmount(() => {
       <aside class="custom-width p-4 overflow-auto border-r border-gray-200 relative">
         <div id="sidebar-logo" class="mb-4">
           <img src="/images/logo.svg" alt="TabMarkBookmarkX Logo" id="logo-image" />
-          <h1 id="logo-title">TabMarkBookmarkX</h1>
+<!--          <h1 id="logo-title">TabMarkBookmarkX</h1>-->
+          <h1 id="logo-title">TabMark</h1>
         </div>
         <ul id="categories-list" class="space-y-2">
           <SidebarFolderNode v-for="folder in bookmarks.folderTree" :key="folder.id" :node="folder" :depth="0" />
