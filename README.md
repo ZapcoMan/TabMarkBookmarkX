@@ -1,8 +1,13 @@
-# TabMark-你的书签,值得被重新看见
+# TabMarkBookmarkX - 你的书签,值得被重新看见
+
+> **二次开发说明**：本项目 **TabMarkBookmarkX** 是基于上游项目 **TabMark-Bookmark-New-Tab** 二次开发完成的，感谢上游作者的贡献。
+>
+> - 上游项目地址（扩展「设置 → 关于 → 源代码」中的链接）：https://github.com/Alanrk/TabMark-Bookmark-New-Tab
+> - 本项目在上游版本基础上使用 Vue 3 + TypeScript + Vite 进行了重写，并进行了个性化调整（如移除设置中的赞赏入口）。
 
 ## 项目网站: www.ainewtab.app
 
-TabMark 将收藏夹变成新标签页，让你收藏的书签一目了然、整洁高效，快速直达你最需要的网站和资源。搭配智能 AI 搜索，更快找到你想要的答案。支持 Chrome 和 Edge。
+TabMarkBookmarkX 将收藏夹变成新标签页，让你收藏的书签一目了然、整洁高效，快速直达你最需要的网站和资源。搭配智能 AI 搜索，更快找到你想要的答案。支持 Chrome 和 Edge。
 
 ![MacBook Air 13_ - 5@1x](https://github.com/user-attachments/assets/bb4f9996-902c-4b69-8a7f-4c2b2e219ffc)
 
