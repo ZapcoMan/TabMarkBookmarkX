@@ -741,6 +741,14 @@
         "message": "페이지 내 북마크 컨테이너의 너비 비율을 조정합니다.",
         "description": "북마크 컨테이너 너비 설정 설명"
     },
+    "searchBoxWidthTitle": {
+        "message": "검색 상자 너비",
+        "description": "검색 상자 너비 설정 제목"
+    },
+    "searchBoxWidthDescription": {
+        "message": "페이지 내 검색 상자의 너비를 조정합니다. 좁은 화면에서는 화면 너비에 맞게 자동으로 조정됩니다.",
+        "description": "검색 상자 너비 설정 설명"
+    },
     "donateTab": {
         "message": "기부",
         "description": "Donate tab name in settings"
