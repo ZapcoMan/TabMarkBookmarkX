@@ -633,6 +633,14 @@
         "message": "Anpassen Sie die Breite des Lesezeichen-Containers im Seitenbereich",
         "description": "Beschreibung der Lesezeichen-Container-Breite-Einstellungen"
     },
+    "searchBoxWidthTitle": {
+        "message": "Breite des Suchfelds",
+        "description": "Titel der Einstellung für die Breite des Suchfelds"
+    },
+    "searchBoxWidthDescription": {
+        "message": "Passen Sie die Breite des Suchfelds auf der Seite an; auf schmalen Bildschirmen passt es sich automatisch an",
+        "description": "Beschreibung der Einstellung für die Breite des Suchfelds"
+    },
     "interfaceElementsTitle": {
         "message": "Anzeige der Benutzeroberfläche",
         "description": "Titel der Einstellungen für die Anzeige der Benutzeroberfläche"
