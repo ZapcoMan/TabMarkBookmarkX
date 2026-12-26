@@ -15,7 +15,7 @@ const widthPreviewCount = computed(() => {
   return Math.max(1, Math.floor(usable / perCard));
 });
 
-function setNumber(key: 'bookmarkWidth' | 'bookmarkCardHeight' | 'bookmarkContainerWidth', event: Event): void {
+function setNumber(key: 'bookmarkWidth' | 'bookmarkCardHeight' | 'bookmarkContainerWidth' | 'searchBoxWidth', event: Event): void {
   const value = Number((event.target as HTMLInputElement).value);
   if (!Number.isFinite(value)) return;
   void settingsStore.update(key, value);
@@ -115,6 +115,28 @@ function setWelcomeUserName(event: Event): void {
       </div>
       <div class="preview-text" style="margin-top: 16px">
         <span>{{ t('containerWidthDescription', '调整书签容器在页面中的宽度比例') }}</span>
+      </div>
+    </div>
+
+    <h4 class="settings-section-title">{{ t('searchBoxWidthTitle', '搜索框宽度设置') }}</h4>
+    <div id="search-box-width-settings">
+      <div class="slider-container" style="display: flex; align-items: center; gap: 10px">
+        <input
+          id="search-box-width-slider"
+          type="range"
+          min="320"
+          max="800"
+          step="10"
+          :value="settingsStore.settings.searchBoxWidth"
+          style="flex: 1"
+          @input="setNumber('searchBoxWidth', $event)"
+        />
+        <div class="value-display" style="white-space: nowrap">
+          <span id="search-box-width-value">{{ settingsStore.settings.searchBoxWidth }}</span>px
+        </div>
+      </div>
+      <div class="preview-text" style="margin-top: 16px">
+        <span>{{ t('searchBoxWidthDescription', '调整搜索框在页面中的宽度，窄屏下自动适应屏幕宽度') }}</span>
       </div>
     </div>
 
