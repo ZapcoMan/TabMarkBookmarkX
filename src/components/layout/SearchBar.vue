@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import IconSvg from '@/components/common/IconSvg.vue';
+import { SYNC_DEFAULTS } from '@/shared/constants';
 import { t } from '@/shared/i18n';
 import { sendMessage } from '@/shared/messaging';
 import { createFaviconUrl, getSearchUrl } from '@/shared/search-engines';
@@ -36,6 +37,10 @@ let blurTimer: number | undefined;
 
 const selectedEngine = computed(() => searchStore.selectedEngine);
 const engines = computed(() => searchStore.enabledEngines);
+const searchBoxWidth = computed(() => {
+  const value = Number(settingsStore.settings.searchBoxWidth);
+  return Number.isFinite(value) && value > 0 ? value : SYNC_DEFAULTS.searchBoxWidth;
+});
 
 const searchIcon = computed(() => {
   if (iconFailed.value) return '/images/placeholder-icon.svg';
@@ -255,8 +260,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="search-container">
-    <form ref="formRef" class="search-form" id="search-form" autocomplete="off" @submit.prevent="performSearch">
+  <div class="search-container" :style="{ maxWidth: `${searchBoxWidth + 60}px` }">
+    <form
+      ref="formRef"
+      class="search-form"
+      id="search-form"
+      autocomplete="off"
+      :style="{ width: `${searchBoxWidth}px` }"
+      @submit.prevent="performSearch"
+    >
       <div style="position: relative; height: auto">
         <div class="search-icon-container" @click="toggleDropdown">
           <img
