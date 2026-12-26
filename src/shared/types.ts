@@ -68,6 +68,7 @@ export interface SyncSettings {
   bookmarkWidth: number;
   bookmarkCardHeight: number;
   bookmarkContainerWidth: number;
+  searchBoxWidth: number;
   showSearchBox: boolean;
   showWelcomeMessage: boolean;
   enableCustomWelcomeMessage: boolean;
