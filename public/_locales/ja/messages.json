@@ -741,6 +741,14 @@
         "message": "ページ内のブックマークコンテナの幅比率を調整",
         "description": "ブックマークコンテナの幅設定の説明"
     },
+    "searchBoxWidthTitle": {
+        "message": "検索ボックスの幅",
+        "description": "検索ボックスの幅設定のタイトル"
+    },
+    "searchBoxWidthDescription": {
+        "message": "ページ内の検索ボックスの幅を調整します。狭い画面では自動的に画面幅に合わせます",
+        "description": "検索ボックスの幅設定の説明"
+    },
     "donateTab": {
         "message": "寄付",
         "description": "設定の寄付タブ名"
