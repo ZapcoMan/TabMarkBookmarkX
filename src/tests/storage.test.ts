@@ -13,6 +13,8 @@ describe('storage compatibility', () => {
     expect(SYNC_DEFAULTS.bookmarkWidth).toBe(190);
     expect(SYNC_DEFAULTS.bookmarkCardHeight).toBe(48);
     expect(SYNC_DEFAULTS.bookmarkContainerWidth).toBe(85);
+    expect(SYNC_KEYS).toContain('searchBoxWidth');
+    expect(SYNC_DEFAULTS.searchBoxWidth).toBe(580);
     expect(SYNC_DEFAULTS.openInNewTab).toBe(true);
     expect(SYNC_DEFAULTS.sidepanelOpenInSidepanel).toBe(false);
     expect(SYNC_KEYS).toContain('enableCustomWelcomeMessage');
