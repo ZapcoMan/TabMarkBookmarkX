@@ -680,6 +680,14 @@
         "message": "Adjust the width proportion of the bookmark container in the page",
         "description": "Description of bookmark container width setting"
     },
+    "searchBoxWidthTitle": {
+        "message": "Search Box Width",
+        "description": "Title for search box width setting"
+    },
+    "searchBoxWidthDescription": {
+        "message": "Adjust the width of the search box on the page; it adapts automatically on narrow screens",
+        "description": "Description of search box width setting"
+    },
     "interfaceElementsTitle": {
         "message": "Interface Elements Display",
         "description": "Interface elements display settings title"
