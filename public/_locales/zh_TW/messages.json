@@ -785,6 +785,14 @@
         "message": "調整書籤容器在頁面中的寬度比例",
         "description": "書籤容器寬度設定描述"
     },
+    "searchBoxWidthTitle": {
+        "message": "搜尋框寬度設定",
+        "description": "搜尋框寬度設定的標題"
+    },
+    "searchBoxWidthDescription": {
+        "message": "調整搜尋框在頁面中的寬度，窄螢幕下自動適應螢幕寬度",
+        "description": "搜尋框寬度設定的說明文字"
+    },
     "donateTab": {
         "message": "讚賞",
         "description": "Donate tab name in settings"
