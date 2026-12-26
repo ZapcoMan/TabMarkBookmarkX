@@ -1,5 +1,45 @@
 # Changelog
 
+## v1.249
+
+### 新增 / 改动
+
+- 设置「布局设置」新增「搜索框宽度设置」滑块：范围 320–800px、步进 10px、默认 580px，与「书签宽度设置」同款卡片样式；新增同步设置项 `searchBoxWidth`（默认值 580），旧用户缺省时自动回落默认值。
+- 搜索框容器与输入区宽度实时响应 `searchBoxWidth`，窄屏下通过 `max-width: 100%` 自适应；搜索建议面板（历史记录与书签）宽度显式跟随搜索框，并同步适配窄屏上限。
+- 新增搜索建议显示控制：建议面板仅在至少启用「历史记录建议」或「书签建议」之一且存在加载/结果时显示；两项均关闭时清空建议并隐藏面板背景，不再在搜索框下方出现空白背景条；重新开启或聚焦/输入时按当前开关重新加载。
+- 补充 9 种语言（de / en / es / fr / ja / ko / zh_CN / zh_HK / zh_TW）搜索框宽度设置标题与说明文案；`storage` 单测补充 `searchBoxWidth` 默认值断言。
+- 移除搜索建议下方「本次使用」搜索引擎 tabs 行及相关 `onTabClick` / `highlightedTab` 逻辑与样式，搜索建议区域布局更简洁。
+- 重写 README 项目说明并归档旧版 README 至 `docs/readme-legacy.md`，原 `docs/README.md` 更名为 `docs/Project.md`；官网功能卡片补充搜索框宽度与建议开关说明，官网示意侧边栏品牌名同步为 `TabMark`。
+
+### 修复
+
+- 修复搜索建议列表样式错乱：标题与 URL 溢出时正确单行省略、类型标签靠右不换行、移除多余底部留白，并合并去重重复选择器。
+- 修复暗色与跟随系统暗色（`auto`）主题下搜索建议列表配色：列表背景、标题、URL、分隔符、类型标签及悬停/键盘选中态颜色统一适配。
+- 修复侧边栏收起后切换按钮（`>` / `<`）悬浮在主内容背景中的问题：改用兄弟选择器将按钮贴靠视口左边缘并改为右侧半圆把手，展开态保持原位置。
+- 修复搜索建议开关关闭后仍残留建议背景的问题；建议加载增加序号防并发覆盖，避免快速输入时旧结果覆盖新结果。
+
+### 性能与工程
+
+- 版本号 `1.249` 一次同步至 `manifest.json`、`package.json`、`scripts/verify-dist.mjs`、功能提示与关于页版本回退值、官网两处版本徽章、README、旧版说明归档与 changelog；`pnpm-lock.yaml` 无根包版本行无需改动。
+- 发布继续沿用 `release-node.yml`（`v*` tag 触发 pnpm frozen-lockfile 安装、typecheck、test、build、verify、打包 `TabMarkBookmarkX-v1.249.zip` 并发布 Release）；`pages.yml` 在 `site/**` 变更推送 `master` 时部署官网。
+- 本次新增与修改的每个文件仍以单独提交记录（一次提交仅含一个文件），历史 `v1.248`、`v1.247`、`v1.246` tag 保持不动。
+
+### 测试与质量
+
+- 本地门禁：`pnpm typecheck` 通过；`pnpm test`（5 个测试文件 / 17 个用例）通过；`pnpm build` 通过；`pnpm verify` 通过（`dist/manifest.json` 版本 `1.249`、images=70、locales=9）。
+- 无头 Chrome 实测搜索建议：搜索框宽度 580 / 800 / 320px 下建议面板与搜索框同宽并实时跟随；双建议开关关闭时容器 `display: none`、无多余背景；重新开启后自动恢复；窄屏下不溢出。
+- 发布后通过 GitHub API 与线上地址核验 Release zip 资产、Release 正文、Actions 运行状态与 Pages 部署结果。
+
+### 破坏性变更 BREAKING
+
+- 无。新增设置项 `searchBoxWidth` 默认 580px 兼容现有布局；仅移除搜索建议下方的「本次使用」快捷引擎 tabs 行（仍可通过搜索框左侧图标切换与设置页管理搜索引擎），无需迁移数据。
+
+### 边界 / 未实测
+
+- 真实 Chrome/Edge 加载 `dist/` 后的宽度滑块拖动、搜索建议在浅色/深色/自动主题与侧边栏中的视觉表现需人工最终确认；本次仅完成类型检查、单元测试、构建、产物校验与无头 Chrome 组件级复现。
+- GitHub Pages 依赖仓库 `Settings → Pages → Source = GitHub Actions`；若未开启，Pages 工作流可能失败。
+- 官网 `site/` 本次仅更新版本徽章与功能文案，未做真实浏览器整页视觉走查。
+
 ## v1.248
 
 ### 新增 / 改动
