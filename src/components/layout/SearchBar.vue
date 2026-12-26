@@ -34,6 +34,7 @@ const iconFailed = ref(false);
 
 let debounceTimer: number | undefined;
 let blurTimer: number | undefined;
+let loadToken = 0;
 
 const selectedEngine = computed(() => searchStore.selectedEngine);
 const engines = computed(() => searchStore.enabledEngines);
@@ -41,6 +42,17 @@ const searchBoxWidth = computed(() => {
   const value = Number(settingsStore.settings.searchBoxWidth);
   return Number.isFinite(value) && value > 0 ? value : SYNC_DEFAULTS.searchBoxWidth;
 });
+const suggestionsEnabled = computed(
+  () =>
+    settingsStore.settings.showHistorySuggestions !== false ||
+    settingsStore.settings.showBookmarkSuggestions !== false,
+);
+const suggestionsVisible = computed(
+  () =>
+    showWrapper.value &&
+    suggestionsEnabled.value &&
+    (loadingSuggestions.value || suggestions.value.length > 0),
+);
 
 const searchIcon = computed(() => {
   if (iconFailed.value) return '/images/placeholder-icon.svg';
@@ -106,6 +118,13 @@ async function openCompareSearch(): Promise<void> {
 }
 
 async function loadSuggestions(q: string): Promise<void> {
+  if (!suggestionsEnabled.value) {
+    suggestions.value = [];
+    loadingSuggestions.value = false;
+    activeIndex.value = -1;
+    return;
+  }
+  const token = ++loadToken;
   loadingSuggestions.value = true;
   const results: SuggestionItem[] = [];
   const showHistory = settingsStore.settings.showHistorySuggestions !== false;
@@ -150,6 +169,13 @@ async function loadSuggestions(q: string): Promise<void> {
       }
     }
   } finally {
+    if (token !== loadToken) return;
+    if (!suggestionsEnabled.value) {
+      suggestions.value = [];
+      loadingSuggestions.value = false;
+      activeIndex.value = -1;
+      return;
+    }
     const seen = new Set<string>();
     suggestions.value = results
       .filter((item) => {
@@ -165,11 +191,30 @@ async function loadSuggestions(q: string): Promise<void> {
 
 function handleInput(): void {
   showWrapper.value = true;
+  activeIndex.value = -1;
+  if (!suggestionsEnabled.value) {
+    suggestions.value = [];
+    loadingSuggestions.value = false;
+    return;
+  }
+  loadingSuggestions.value = true;
   if (debounceTimer) window.clearTimeout(debounceTimer);
   debounceTimer = window.setTimeout(() => {
     void loadSuggestions(query.value.trim());
   }, 250);
 }
+
+watch(suggestionsEnabled, (enabled) => {
+  if (!enabled) {
+    suggestions.value = [];
+    loadingSuggestions.value = false;
+    activeIndex.value = -1;
+    return;
+  }
+  if (focused.value) {
+    void loadSuggestions(query.value.trim());
+  }
+});
 
 function onFocus(): void {
   if (blurTimer) window.clearTimeout(blurTimer);
@@ -315,7 +360,14 @@ onBeforeUnmount(() => {
           </div>
         </div>
       </div>
-      <div class="search-suggestions-wrapper" :style="{ display: showWrapper ? 'block' : 'none' }">
+      <div
+        class="search-suggestions-wrapper"
+        :style="{
+          display: suggestionsVisible ? 'block' : 'none',
+          width: `${searchBoxWidth}px`,
+          maxWidth: '100%',
+        }"
+      >
         <div id="line-container" class="line-container" style="display: none">
           <hr class="custom-hr" />
         </div>
