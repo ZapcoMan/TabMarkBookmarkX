@@ -822,6 +822,14 @@
     "containerWidthDescription": {
         "message": "调整书签容器在页面中的宽度比例"
     },
+    "searchBoxWidthTitle": {
+        "message": "搜索框宽度设置",
+        "description": "搜索框宽度设置的标题"
+    },
+    "searchBoxWidthDescription": {
+        "message": "调整搜索框在页面中的宽度，窄屏下自动适应屏幕宽度",
+        "description": "搜索框宽度设置的说明文本"
+    },
     "donateTab": {
         "message": "赞赏",
         "description": "Donate tab name in settings"
