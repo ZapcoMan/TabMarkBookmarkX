@@ -1756,6 +1756,17 @@ body .default-folders-tabs.sidebar-expanded {
 [data-theme="dark"] #container-width-settings {
   background: #2d2d2d;
 }
+#search-box-width-settings {
+  margin-bottom: 24px;
+  padding: 16px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+[data-theme="dark"] #search-box-width-settings {
+  background-color: #2d2d2d;
+  color: #e5e7eb;
+}
 [data-theme="dark"] #floating-width-settings {
   background: #2d2d2d;
 }
