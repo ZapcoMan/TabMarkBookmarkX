@@ -23,8 +23,8 @@ TabMarkBookmarkX 将收藏夹变成新标签页，让你收藏的书签一目了
 ## 请注意由于chrome 商店新的条款要求，拓展不允许同时修改新标签页和搜索功能，故chrome 商店版本暂时无法更新
 
 - chrome 商店版本：1.243（实际为 1.241 版本，为 1.242 版本回滚）
-- Edge版本：1.248
-- GitHub 版本：1.248
+- Edge版本：1.249
+- GitHub 版本：1.249
 
 ## 主要功能
 
@@ -60,7 +60,7 @@ pnpm dev              # 开发模式（Vite + CRXJS）
 pnpm typecheck        # vue-tsc 类型检查
 pnpm test             # vitest 单元测试
 pnpm build            # 类型检查并构建到 dist/
-pnpm verify           # 校验 dist 产物与版本号 1.248
+pnpm verify           # 校验 dist 产物与版本号 1.249
 ```
 
 在 Chrome/Edge 打开 `chrome://extensions`，开启开发者模式后加载 `dist/` 目录即可。
