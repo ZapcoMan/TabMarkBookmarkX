@@ -14,6 +14,7 @@ export const SYNC_DEFAULTS: SyncSettings = {
   bookmarkWidth: 190,
   bookmarkCardHeight: 48,
   bookmarkContainerWidth: 85,
+  searchBoxWidth: 580,
   showSearchBox: false,
   showWelcomeMessage: true,
   enableCustomWelcomeMessage: false,
