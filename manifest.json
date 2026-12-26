@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TabMarkBookmarkX",
-  "version": "1.248",
+  "version": "1.249",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
   "chrome_url_overrides": {
