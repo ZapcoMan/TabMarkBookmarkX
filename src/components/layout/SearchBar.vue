@@ -33,8 +33,6 @@ const iconFailed = ref(false);
 
 let debounceTimer: number | undefined;
 let blurTimer: number | undefined;
-let highlightTimer: number | undefined;
-const highlightedTab = ref('');
 
 const selectedEngine = computed(() => searchStore.selectedEngine);
 const engines = computed(() => searchStore.enabledEngines);
@@ -100,19 +98,6 @@ async function openCompareSearch(): Promise<void> {
     urls.forEach((url) => window.open(url, '_blank', 'noopener'));
   }
   hideWrapper();
-}
-
-function onTabClick(engine: SearchEngine): void {
-  if (query.value.trim()) {
-    openSearch(engine, query.value, true);
-    highlightedTab.value = engine.name;
-    if (highlightTimer) window.clearTimeout(highlightTimer);
-    highlightTimer = window.setTimeout(() => {
-      highlightedTab.value = '';
-    }, 400);
-    return;
-  }
-  selectEngine(engine);
 }
 
 async function loadSuggestions(q: string): Promise<void> {
@@ -266,7 +251,6 @@ onBeforeUnmount(() => {
   document.removeEventListener('click', onDocumentClick);
   if (debounceTimer) window.clearTimeout(debounceTimer);
   if (blurTimer) window.clearTimeout(blurTimer);
-  if (highlightTimer) window.clearTimeout(highlightTimer);
 });
 </script>
 
@@ -345,22 +329,6 @@ onBeforeUnmount(() => {
           </li>
           <li v-if="loadingSuggestions" class="no-more-suggestions">{{ t('loading', '加载中...') }}</li>
         </ul>
-        <div id="tabs-container" class="tabs">
-          <span class="search-tips">{{ t('searchTips', '本次使用') }}</span>
-          <div
-            v-for="engine in engines"
-            :key="engine.name"
-            class="tab"
-            :class="{ active: engine.name === selectedEngine.name || highlightedTab === engine.name }"
-            :data-engine="engine.name"
-            :title="engineLabel(engine)"
-            @mousedown.prevent
-            @click="onTabClick(engine)"
-          >
-            <img class="tab-icon" :src="engine.icon" :alt="engine.label" />
-            <span>{{ engineLabel(engine) }}</span>
-          </div>
-        </div>
       </div>
     </form>
   </div>
