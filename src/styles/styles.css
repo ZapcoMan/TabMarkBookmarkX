@@ -229,18 +229,22 @@ html[data-theme="dark"] body.has-wallpaper {
 [data-theme="dark"] .search-suggestions li {
   color: #ffffff;
 }
-[data-theme="dark"] .tab {
-  color: #ffffff;
-  background-color: #7a7a7a;
-}
-[data-theme="dark"] #tabs-container {
-  background-color: #404040;
-}
-[data-theme="dark"] .search-suggestions li {
-  color: #ffffff;
-}
-[data-theme="dark"] .search-suggestions li:hover {
+[data-theme="dark"] .search-suggestions li:hover,
+[data-theme="dark"] .search-suggestions li.keyboard-selected {
   color: #242424;
+}
+[data-theme="dark"] .suggestion-url,
+[data-theme="dark"] .suggestion-dash,
+[data-theme="dark"] .search-suggestions li .suggestion-type {
+  color: #a3adbb;
+}
+[data-theme="dark"] .search-suggestions li:hover .suggestion-url,
+[data-theme="dark"] .search-suggestions li:hover .suggestion-dash,
+[data-theme="dark"] .search-suggestions li:hover .suggestion-type,
+[data-theme="dark"] .search-suggestions li.keyboard-selected .suggestion-url,
+[data-theme="dark"] .search-suggestions li.keyboard-selected .suggestion-dash,
+[data-theme="dark"] .search-suggestions li.keyboard-selected .suggestion-type {
+  color: #5f6368;
 }
 [data-theme="dark"] .suggestion-icon path {
   fill: #e0e0e0;
@@ -816,6 +820,34 @@ main {
   html[data-theme="auto"] .search-suggestions {
     background-color: #404040;
     color: #ffffff;
+  }
+
+  html[data-theme="auto"] .search-suggestions-wrapper {
+    background-color: #404040;
+  }
+
+  html[data-theme="auto"] .search-suggestions li {
+    color: #ffffff;
+  }
+
+  html[data-theme="auto"] .search-suggestions li:hover,
+  html[data-theme="auto"] .search-suggestions li.keyboard-selected {
+    color: #242424;
+  }
+
+  html[data-theme="auto"] .suggestion-url,
+  html[data-theme="auto"] .suggestion-dash,
+  html[data-theme="auto"] .search-suggestions li .suggestion-type {
+    color: #a3adbb;
+  }
+
+  html[data-theme="auto"] .search-suggestions li:hover .suggestion-url,
+  html[data-theme="auto"] .search-suggestions li:hover .suggestion-dash,
+  html[data-theme="auto"] .search-suggestions li:hover .suggestion-type,
+  html[data-theme="auto"] .search-suggestions li.keyboard-selected .suggestion-url,
+  html[data-theme="auto"] .search-suggestions li.keyboard-selected .suggestion-dash,
+  html[data-theme="auto"] .search-suggestions li.keyboard-selected .suggestion-type {
+    color: #5f6368;
   }
 
   html[data-theme="auto"] .bookmarks-container {
