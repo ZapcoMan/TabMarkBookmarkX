@@ -7,7 +7,7 @@
 ![Vite](https://img.shields.io/badge/Vite-7.x-646cff?logo=vite&logoColor=white)
 ![Manifest](https://img.shields.io/badge/Manifest-V3-4285f4?logo=googlechrome&logoColor=white)
 ![pnpm](https://img.shields.io/badge/pnpm-12.30.1-f69220?logo=pnpm&logoColor=white)
-![Version](https://img.shields.io/badge/Version-1.248-4F46E5)
+![Version](https://img.shields.io/badge/Version-1.249-4F46E5)
 ![Tests](https://img.shields.io/badge/Tests-17%20passed-success)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
@@ -42,6 +42,7 @@ TabMarkBookmarkX 将收藏夹变成新标签页，让你收藏的书签一目了
 - 🗂️ **侧边栏与悬浮球**：`Alt/Command + B` 唤起浏览器侧边栏，悬浮球随时快速搜索与打开书签
 - 🎨 **主题与壁纸**：浅色、深色、跟随系统三档主题，内置渐变背景、10 张预设壁纸、必应壁纸与本地壁纸上传
 - 👋 **自定义欢迎语**：支持 `{greeting}` / `{name}` 模板变量整句自定义，或单独设置用户名
+- 📏 **宽度与建议可调**：布局设置支持书签宽度、卡片高度、容器宽度与搜索框宽度（320–800px），建议列表随搜索框同步伸缩，历史记录与书签建议可独立开关
 - 🔒 **本地隐私存储**：设置、书签与壁纸数据仅保存在浏览器本地，不经过任何第三方服务器
 - 🌐 **9 种语言界面**：de / en / es / fr / ja / ko / zh_CN / zh_HK / zh_TW
 - 🧩 **Manifest V3 扩展**：支持 Chrome 与 Edge，包含书签右键菜单、二维码分享、快捷键与滚轮切换等细节
@@ -68,7 +69,7 @@ TabMarkBookmarkX 将收藏夹变成新标签页，让你收藏的书签一目了
 3. 在 Chrome 打开 `chrome://extensions`（Edge 打开 `edge://extensions`），开启右上角「开发者模式」。
 4. 点击「加载已解压的扩展程序」，选择解压后的目录；加载完成后打开新标签页即可使用。
 
-> 当前 Edge 与 GitHub 版本：`1.248`；Chrome 商店版本暂时无法更新（原因见 [docs/readme-legacy.md](docs/readme-legacy.md)）。
+> 当前 Edge 与 GitHub 版本：`1.249`；Chrome 商店版本暂时无法更新（原因见 [docs/readme-legacy.md](docs/readme-legacy.md)）。
 
 ### 💻 方式二：从源码构建（开发模式）
 
@@ -86,7 +87,7 @@ pnpm dev              # 开发模式（Vite + CRXJS）
 pnpm typecheck        # vue-tsc 类型检查
 pnpm test             # vitest 单元测试
 pnpm build            # 类型检查并构建到 dist/
-pnpm verify           # 校验 dist 产物与版本号 1.248
+pnpm verify           # 校验 dist 产物与版本号 1.249
 ```
 
 在 Chrome/Edge 打开 `chrome://extensions`，开启开发者模式后加载 `dist/` 目录即可。
@@ -126,7 +127,7 @@ TabMark-Bookmark-New-Tab/
 ├── 📄 package.json                 # 依赖与脚本配置
 ├── 📄 pnpm-lock.yaml               # pnpm 锁文件
 ├── 📂 docs/                        # 开发、迁移、发布与旧版说明
-│   ├── README.md                   # 文档索引与发布说明
+│   ├── Project.md                  # 文档索引与发布说明
 │   ├── migration-v1.246.md         # 原生 JS → Vue 3 + TypeScript 对照文档
 │   └── readme-legacy.md            # 旧版 README 内容归档
 ├── 📂 site/                        # 静态官网（GitHub Pages 源）
@@ -177,7 +178,7 @@ TabMark-Bookmark-New-Tab/
 pnpm typecheck        # vue-tsc 类型检查
 pnpm test             # 运行全部单元测试（5 个测试文件 / 17 个用例）
 pnpm build            # 类型检查并构建到 dist/
-pnpm verify           # 校验 dist 产物与版本号 1.248
+pnpm verify           # 校验 dist 产物与版本号 1.249
 ```
 
 Release 工作流同样执行上述门禁，并校验 `dist/manifest.json` 版本与 i18n / 图片资源完整性。
@@ -191,7 +192,7 @@ Release 工作流同样执行上述门禁，并校验 `dist/manifest.json` 版�
 | [项目官网](https://zapcoman.github.io/TabMarkBookmarkX/) | 产品特性、安装指南与上游致谢 |
 | [GitHub Releases](https://github.com/ZapcoMan/TabMarkBookmarkX/releases) | 版本下载与 Release 说明 |
 | [changelog.md](changelog.md) | 完整版本发布记录 |
-| [docs/README.md](docs/README.md) | 文档总览、GitHub Pages 设置与版本发布说明 |
+| [docs/Project.md](docs/Project.md) | 文档总览、GitHub Pages 设置与版本发布说明 |
 | [docs/migration-v1.246.md](docs/migration-v1.246.md) | 原生 JS 扩展向 Vue 3 + TypeScript 重写的功能与协议对照 |
 | [docs/readme-legacy.md](docs/readme-legacy.md) | 旧版 README 内容归档（商店版本说明、使用教程、开发构建与旧版协议说明） |
 | [LICENSE](LICENSE) | MIT 开源许可证 |
@@ -206,7 +207,7 @@ Release 工作流同样执行上述门禁，并校验 `dist/manifest.json` 版�
 
 ### 2. 为什么 Chrome 商店版本不是最新？
 
-由于 Chrome 商店新条款不允许扩展同时修改新标签页和搜索功能，Chrome 商店版本暂时无法更新（当前仍为 `1.243`）；请下载 GitHub Releases 中的最新版本或使用 Edge 版本（`1.248`）。详细说明见 [docs/readme-legacy.md](docs/readme-legacy.md)。
+由于 Chrome 商店新条款不允许扩展同时修改新标签页和搜索功能，Chrome 商店版本暂时无法更新（当前仍为 `1.243`）；请下载 GitHub Releases 中的最新版本或使用 Edge 版本（`1.249`）。详细说明见 [docs/readme-legacy.md](docs/readme-legacy.md)。
 
 ### 3. 设置与书签数据会上传到服务器吗？
 
@@ -245,5 +246,5 @@ Release 工作流同样执行上述门禁，并校验 `dist/manifest.json` 版�
 
 ---
 
-*最后更新时间：2026-12-24*
-*最新版本：v1.248 — 自定义欢迎语、浅色主题壁纸修复与文档更新，详见 [changelog.md](changelog.md)*
+*最后更新时间：2026-12-26*
+*最新版本：v1.249 — 搜索框宽度设置、搜索建议布局与侧边栏边缘按钮修复、文档同步，详见 [changelog.md](changelog.md)*
