@@ -21,7 +21,7 @@ if (!existsSync(manifestPath)) {
 } else {
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-  if (manifest.version !== '1.248') fail(`dist/manifest.json 版本应为 1.248，实际 ${manifest.version}`);
+  if (manifest.version !== '1.249') fail(`dist/manifest.json 版本应为 1.249，实际 ${manifest.version}`);
   if (manifest.version !== pkg.version) fail(`manifest (${manifest.version}) 与 package.json (${pkg.version}) 版本不一致`);
   if (manifest.manifest_version !== 3) fail('manifest_version 必须为 3');
   const newtab = manifest.chrome_url_overrides?.newtab;
@@ -70,4 +70,4 @@ if (errors.length > 0) {
   for (const error of errors) console.error(` - ${error}`);
   process.exit(1);
 }
-console.log('dist 校验通过：manifest 1.248、入口、内容脚本、i18n 与图片资源均完整');
+console.log('dist 校验通过：manifest 1.249、入口、内容脚本、i18n 与图片资源均完整');
