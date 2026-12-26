@@ -770,8 +770,11 @@ aside {
   color: #111827;
 }
 
-#sidebar-container.collapsed #toggle-sidebar {
-  left: 2rem;
+/* 侧边栏收起后按钮与视口左边缘对齐，避免悬浮在主内容区 */
+#sidebar-container.collapsed ~ #toggle-sidebar {
+  left: 0;
+  border-radius: 0 50% 50% 0;
+  border-left: none;
 }
 
 body {
