@@ -647,6 +647,14 @@
         "message": "Ajuster la largeur du conteneur de favoris dans la page",
         "description": "Description des paramètres de largeur du conteneur de favoris"
     },
+    "searchBoxWidthTitle": {
+        "message": "Largeur de la barre de recherche",
+        "description": "Titre du paramètre de largeur de la barre de recherche"
+    },
+    "searchBoxWidthDescription": {
+        "message": "Ajustez la largeur de la barre de recherche dans la page ; elle s'adapte automatiquement aux écrans étroits",
+        "description": "Description du paramètre de largeur de la barre de recherche"
+    },
     "donateTab": {
         "message": "Faire un don",
         "description": "Donate tab name in settings"
