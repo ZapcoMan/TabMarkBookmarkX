@@ -665,6 +665,14 @@
         "message": "Ajustar la proporción de ancho del contenedor de marcadores en la página",
         "description": "Descripción de la configuración del ancho del contenedor de marcadores"
     },
+    "searchBoxWidthTitle": {
+        "message": "Ancho del cuadro de búsqueda",
+        "description": "Título de la configuración del ancho del cuadro de búsqueda"
+    },
+    "searchBoxWidthDescription": {
+        "message": "Ajusta el ancho del cuadro de búsqueda en la página; se adapta automáticamente en pantallas estrechas",
+        "description": "Descripción de la configuración del ancho del cuadro de búsqueda"
+    },
     "donateTab": {
         "message": "Apóyanos",
         "description": "Donate tab name in settings"
