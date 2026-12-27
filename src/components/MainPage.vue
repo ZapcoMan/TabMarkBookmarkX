@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import SearchBar from '@/components/layout/SearchBar.vue';
 import QuickLinks from '@/components/layout/QuickLinks.vue';
 import SidebarFolderNode from '@/components/layout/SidebarFolderNode.vue';
@@ -19,6 +19,7 @@ import ToastHost from '@/components/common/ToastHost.vue';
 import FeatureTips from '@/components/common/FeatureTips.vue';
 import { t } from '@/shared/i18n';
 import type { QuickLinkItem } from '@/shared/types';
+import { isEmbeddableUrl } from '@/shared/url-safety';
 import { useBookmarksStore } from '@/stores/bookmarks';
 import { useQuickLinksStore } from '@/stores/quickLinks';
 import { useSearchStore } from '@/stores/search';
@@ -43,10 +44,14 @@ const ui = useUiStore();
 const featureTips = useFeatureTips();
 const { openUrl, openNewWindow } = useOpenUrl();
 
+// 侧栏 iframe 仅允许 http/https，阻断 javascript: 书签与内部页在扩展上下文执行/被嵌入
+const safeSideFrameUrl = computed(() => (isEmbeddableUrl(ui.sideFrameUrl) ? ui.sideFrameUrl : ''));
+
 const mainRef = ref<HTMLElement | null>(null);
 const welcomeRef = ref<InstanceType<typeof WelcomeMessage> | null>(null);
 let lastWheelTime = 0;
 let refreshTimer: number | undefined;
+let tipsTimer: number | undefined;
 
 function scheduleBookmarkRefresh(): void {
   if (refreshTimer) window.clearTimeout(refreshTimer);
@@ -352,7 +357,7 @@ function onStorageChanged(changes: Record<string, chrome.storage.StorageChange>,
       break;
     }
   }
-  if (changes.enableQuickLinks?.newValue !== false) {
+  if (changes.enableQuickLinks && changes.enableQuickLinks.newValue !== false) {
     void quickLinks.refresh();
   }
 }
@@ -365,20 +370,11 @@ function onKeydown(event: KeyboardEvent): void {
 
 onMounted(async () => {
   if (props.sidepanel) document.body.classList.add('is-sidepanel');
-  theme.init();
-  wallpaper.init();
-  searchStore.load();
 
-  await Promise.all([settingsStore.load(), bookmarks.init()]);
-
-  if (settingsStore.settings.enableQuickLinks !== false) {
-    void quickLinks.refresh();
-  }
-
+  // 先注册监听器再 await，避免初始化期间卸载导致监听器泄漏
   document.addEventListener('contextmenu', handleContextMenu);
   window.addEventListener('keydown', onKeydown);
   mainRef.value?.addEventListener('wheel', handleWheel, { passive: true });
-
   if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {
     chrome.storage.onChanged.addListener(onStorageChanged);
   }
@@ -390,7 +386,17 @@ onMounted(async () => {
     chrome.bookmarks.onChildrenReordered.addListener(scheduleBookmarkRefresh);
   }
 
-  window.setTimeout(() => {
+  theme.init();
+  wallpaper.init();
+  searchStore.load();
+
+  await Promise.all([settingsStore.load(), bookmarks.init()]);
+
+  if (settingsStore.settings.enableQuickLinks !== false) {
+    void quickLinks.refresh();
+  }
+
+  tipsTimer = window.setTimeout(() => {
     featureTips.init();
     welcomeRef.value?.refresh();
   }, 300);
@@ -401,6 +407,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown);
   mainRef.value?.removeEventListener('wheel', handleWheel);
   if (refreshTimer) window.clearTimeout(refreshTimer);
+  if (tipsTimer) window.clearTimeout(tipsTimer);
   if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {
     chrome.storage.onChanged.removeListener(onStorageChanged);
   }
@@ -420,7 +427,6 @@ onBeforeUnmount(() => {
       <aside class="custom-width p-4 overflow-auto border-r border-gray-200 relative">
         <div id="sidebar-logo" class="mb-4">
           <img src="/images/logo.svg" alt="TabMarkBookmarkX Logo" id="logo-image" />
-<!--          <h1 id="logo-title">TabMarkBookmarkX</h1>-->
           <h1 id="logo-title">TabMarkX</h1>
         </div>
         <ul id="categories-list" class="space-y-2">
@@ -453,10 +459,10 @@ onBeforeUnmount(() => {
         <div
           id="side-panel-content"
           class="side-panel-content"
-          :style="{ display: sidepanel && ui.sideFrameUrl ? 'block' : 'none' }"
+          :style="{ display: sidepanel && safeSideFrameUrl ? 'block' : 'none' }"
         >
           <button
-            v-if="ui.sideFrameUrl"
+            v-if="safeSideFrameUrl"
             type="button"
             class="back-to-links"
             style="position: fixed; top: 12px; left: 12px; z-index: 1001; padding: 6px 10px; border-radius: 6px; border: 1px solid #e2e8f0; background: #fff; cursor: pointer"
@@ -464,7 +470,12 @@ onBeforeUnmount(() => {
           >
             ← {{ t('backToLinks', '返回书签') }}
           </button>
-          <iframe id="side-panel-iframe" class="side-panel-iframe" :src="ui.sideFrameUrl"></iframe>
+          <iframe
+            id="side-panel-iframe"
+            class="side-panel-iframe"
+            :src="safeSideFrameUrl"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+          ></iframe>
         </div>
       </main>
     </div>
