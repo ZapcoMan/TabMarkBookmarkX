@@ -59,13 +59,15 @@ describe('bookmark utils', () => {
           id: '1',
           title: 'Bookmarks Bar',
           children: [
-            { id: '10', parentId: '1', index: 0, title: 'A', url: 'https://a.example.com/' },
+            { id: '10', parentId: '1', index: 0, title: 'A', url: 'https://a.example.com/', syncing: false },
             {
               id: '11',
               parentId: '1',
               index: 1,
               title: 'Folder',
-              children: [{ id: '12', parentId: '11', index: 0, title: 'B', url: 'https://b.example.com/' }],
+              children: [
+                { id: '12', parentId: '11', index: 0, title: 'B', url: 'https://b.example.com/', syncing: false },
+              ],
             },
           ],
         },
