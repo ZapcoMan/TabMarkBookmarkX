@@ -5,10 +5,6 @@ function hasChromeStorage(): boolean {
   return typeof chrome !== 'undefined' && !!chrome.storage;
 }
 
-function chromeAvailable(): boolean {
-  return typeof chrome !== 'undefined';
-}
-
 export async function getSyncAll(): Promise<SyncSettings> {
   if (!hasChromeStorage()) return { ...SYNC_DEFAULTS };
   try {
@@ -76,12 +72,8 @@ export function readLocalStorage<T>(key: string, fallback: T): T {
     if (raw === null) return fallback;
     return JSON.parse(raw) as T;
   } catch {
-    try {
-      const raw = localStorage.getItem(key);
-      return (raw as unknown as T) ?? fallback;
-    } catch {
-      return fallback;
-    }
+    // JSON 解析失败时返回 fallback，而不是把原始字符串误当作 T
+    return fallback;
   }
 }
 
@@ -92,9 +84,4 @@ export function readLocalStorageString(key: string, fallback = ''): string {
   } catch {
     return fallback;
   }
-}
-
-export function maskStorageKey(keys: string[]): void {
-  if (!chromeAvailable()) return;
-  void chrome.storage?.local.remove(keys).catch(() => undefined);
 }
