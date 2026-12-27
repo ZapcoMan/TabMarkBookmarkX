@@ -54,10 +54,12 @@ describe('bookmark utils', () => {
     const chromeTree: chrome.bookmarks.BookmarkTreeNode = {
       id: '0',
       title: '',
+      syncing: false,
       children: [
         {
           id: '1',
           title: 'Bookmarks Bar',
+          syncing: false,
           children: [
             { id: '10', parentId: '1', index: 0, title: 'A', url: 'https://a.example.com/', syncing: false },
             {
@@ -65,6 +67,7 @@ describe('bookmark utils', () => {
               parentId: '1',
               index: 1,
               title: 'Folder',
+              syncing: false,
               children: [
                 { id: '12', parentId: '11', index: 0, title: 'B', url: 'https://b.example.com/', syncing: false },
               ],
