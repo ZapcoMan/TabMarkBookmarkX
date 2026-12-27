@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path';
 
 const root = resolve(process.cwd());
 const dist = join(root, 'dist');
+const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const errors = [];
 
 function fail(message) {
@@ -20,7 +21,6 @@ if (!existsSync(manifestPath)) {
   fail('缺少 dist/manifest.json，请先执行 pnpm build');
 } else {
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   // 版本以 package.json 为单一来源，避免硬编码版本号升版漏改
   if (manifest.version !== pkg.version) fail(`manifest (${manifest.version}) 与 package.json (${pkg.version}) 版本不一致`);
   if (manifest.manifest_version !== 3) fail('manifest_version 必须为 3');
@@ -71,4 +71,4 @@ if (errors.length > 0) {
   for (const error of errors) console.error(` - ${error}`);
   process.exit(1);
 }
-console.log('dist 校验通过：manifest 1.249、入口、内容脚本、i18n 与图片资源均完整');
+console.log(`dist 校验通过：manifest ${pkg.version}、入口、内容脚本、i18n 与图片资源均完整`);
