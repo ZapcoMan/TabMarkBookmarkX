@@ -1,6 +1,33 @@
 import type { BookmarkNode } from '@/shared/types';
 import { isSafeNavigationUrl } from '@/shared/url-safety';
 
+/** 将 Chrome 书签树节点转换为内部纯数据节点（递归） */
+export function toBookmarkNode(node: chrome.bookmarks.BookmarkTreeNode): BookmarkNode {
+  return {
+    id: node.id,
+    parentId: node.parentId,
+    index: node.index,
+    url: node.url,
+    title: node.title ?? '',
+    dateAdded: node.dateAdded,
+    dateGroupModified: node.dateGroupModified,
+    children: node.children?.map(toBookmarkNode),
+  };
+}
+
+/** 构建 id -> 节点 的扁平索引，供 O(1) 查找与 O(depth) 路径回溯 */
+export function buildBookmarkIndex(nodes: BookmarkNode[]): Map<string, BookmarkNode> {
+  const index = new Map<string, BookmarkNode>();
+  const walk = (list: BookmarkNode[]): void => {
+    for (const node of list) {
+      index.set(node.id, node);
+      if (node.children?.length) walk(node.children);
+    }
+  };
+  walk(nodes);
+  return index;
+}
+
 export function flattenBookmarks(nodes: BookmarkNode[]): BookmarkNode[] {
   const out: BookmarkNode[] = [];
   const walk = (list: BookmarkNode[]): void => {
