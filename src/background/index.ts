@@ -1,5 +1,11 @@
 import { SIDEPANEL_PATH, SYNC_DEFAULTS, STORAGE_KEYS } from '@/shared/constants';
 import { sendTabMessage } from '@/shared/messaging';
+import {
+  createNavState,
+  deriveNavState,
+  pushNavHistory,
+  stepNavHistory,
+} from '@/shared/nav-state';
 import type { MessageRequest, SidePanelNavState } from '@/shared/types';
 import { appendSidePanelView, filterSafeUrls, isSafeNavigationUrl } from '@/shared/url-safety';
 import { flattenBookmarks, toBookmarkNode } from '@/utils/bookmarks';
@@ -10,8 +16,6 @@ const openingTabs = new Map<string, number>();
 const OPENING_TAB_TTL = 1000;
 // 单次批量打开标签页上限，防止被诱导批量开标签
 const MAX_OPEN_TABS = 50;
-// 侧栏导航历史上限，防止存储无限增长
-const MAX_NAV_HISTORY = 100;
 const SIDEPANEL_ACTIVE_KEY = 'sidepanel_active';
 
 function isOpeningTab(url: string): boolean {
@@ -84,51 +88,15 @@ async function writeNavState(state: SidePanelNavState): Promise<void> {
   });
 }
 
-function navDerived(state: SidePanelNavState): {
-  canGoBack: boolean;
-  canGoForward: boolean;
-  url: string;
-  historyLength: number;
-  currentIndex: number;
-} {
-  const currentIndex = state.currentIndex;
-  return {
-    canGoBack: currentIndex > 0,
-    canGoForward: currentIndex >= 0 && currentIndex < state.history.length - 1,
-    url: state.history[currentIndex] ?? '',
-    historyLength: state.history.length,
-    currentIndex,
-  };
-}
-
-async function pushHistory(url: string, truncate = true): Promise<SidePanelNavState> {
+async function pushHistory(url: string): Promise<SidePanelNavState> {
   const state = await readNavState();
-  let history = state.history;
-  let currentIndex = state.currentIndex;
-  if (history.length === 0) {
-    history = [SIDEPANEL_PATH];
-    currentIndex = 0;
-  }
-  if (truncate && currentIndex < history.length - 1) {
-    history = history.slice(0, currentIndex + 1);
-  }
-  if (history[currentIndex] !== url) {
-    history = [...history.slice(0, currentIndex + 1), url];
-    currentIndex += 1;
-  }
-  // 限制历史长度，丢弃最旧条目（保留 SIDEPANEL_PATH 起点）
-  if (history.length > MAX_NAV_HISTORY) {
-    const overflow = history.length - MAX_NAV_HISTORY;
-    history = history.slice(overflow);
-    currentIndex = Math.max(0, currentIndex - overflow);
-  }
-  const next = { history, currentIndex };
+  const next = pushNavHistory(state, url, SIDEPANEL_PATH);
   await writeNavState(next);
   return next;
 }
 
 async function broadcastNavigationState(state: SidePanelNavState, tabId?: number): Promise<void> {
-  const derived = navDerived(state);
+  const derived = deriveNavState(state);
   const message: MessageRequest = {
     action: 'updateNavigationState',
     ...derived,
@@ -248,7 +216,7 @@ async function handleMessage(request: MessageRequest, sender: chrome.runtime.Mes
       return { success: true };
     }
     case 'navigateHome': {
-      const state: SidePanelNavState = { history: [SIDEPANEL_PATH], currentIndex: 0 };
+      const state = createNavState(SIDEPANEL_PATH);
       await writeNavState(state);
       try {
         await chrome.sidePanel.setOptions({ path: SIDEPANEL_PATH, enabled: true });
@@ -256,7 +224,7 @@ async function handleMessage(request: MessageRequest, sender: chrome.runtime.Mes
         // ignore
       }
       await broadcastNavigationState(state, sender.tab?.id);
-      const derived = navDerived(state);
+      const derived = deriveNavState(state);
       return { success: true, ...derived };
     }
     case 'navigateBack':
@@ -266,33 +234,32 @@ async function handleMessage(request: MessageRequest, sender: chrome.runtime.Mes
         return { success: false, error: 'No history state found' };
       }
       const delta = request.action === 'navigateBack' ? -1 : 1;
-      const nextIndex = state.currentIndex + delta;
-      if (nextIndex < 0 || nextIndex >= state.history.length) {
+      const next = stepNavHistory(state, delta);
+      if (!next) {
         return {
           success: false,
           error: 'Cannot navigate in requested direction',
-          ...navDerived(state),
+          ...deriveNavState(state),
         };
       }
-      state.currentIndex = nextIndex;
-      await writeNavState(state);
-      const targetUrl = state.history[nextIndex] ?? SIDEPANEL_PATH;
+      await writeNavState(next);
+      const targetUrl = next.history[next.currentIndex] ?? SIDEPANEL_PATH;
       try {
         await chrome.sidePanel.setOptions({ path: SIDEPANEL_PATH, enabled: true });
       } catch {
         // ignore
       }
-      await broadcastNavigationState(state, sender.tab?.id);
-      return { success: true, ...navDerived(state), url: targetUrl };
+      await broadcastNavigationState(next, sender.tab?.id);
+      return { success: true, ...deriveNavState(next), url: targetUrl };
     }
     case 'getNavigationState': {
       let state = await readNavState();
       if (state.history.length === 0) {
-        state = { history: [SIDEPANEL_PATH], currentIndex: 0 };
+        state = createNavState(SIDEPANEL_PATH);
         await writeNavState(state);
       }
       await broadcastNavigationState(state, sender.tab?.id);
-      const derived = navDerived(state);
+      const derived = deriveNavState(state);
       return {
         success: true,
         ...derived,
@@ -302,7 +269,7 @@ async function handleMessage(request: MessageRequest, sender: chrome.runtime.Mes
     case 'updateSidePanelHistory': {
       const url = typeof request.url === 'string' ? request.url : SIDEPANEL_PATH;
       const state = await pushHistory(url);
-      const derived = navDerived(state);
+      const derived = deriveNavState(state);
       const tabId = sender.tab?.id;
       if (typeof tabId === 'number') {
         await broadcastNavigationState(state, tabId);
