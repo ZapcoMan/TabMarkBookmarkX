@@ -5,6 +5,7 @@ import SettingSwitch from '@/components/common/SettingSwitch.vue';
 import { CLEANUP_EXTENSION } from '@/shared/constants';
 import { t } from '@/shared/i18n';
 import { sendMessage } from '@/shared/messaging';
+import { getAppVersion } from '@/shared/version';
 import { useQuickLinksStore } from '@/stores/quickLinks';
 import { useSettingsStore } from '@/stores/settings';
 import { useUiStore } from '@/stores/ui';
@@ -15,16 +16,7 @@ const settingsStore = useSettingsStore();
 const quickLinks = useQuickLinksStore();
 const ui = useUiStore();
 
-const manifestVersion = (() => {
-  try {
-    if (typeof chrome !== 'undefined' && chrome.runtime?.getManifest) {
-      return chrome.runtime.getManifest().version || '1.249';
-    }
-  } catch {
-    // ignore
-  }
-  return '1.249';
-})();
+const manifestVersion = getAppVersion();
 
 const versionLabel = computed(() => {
   try {
