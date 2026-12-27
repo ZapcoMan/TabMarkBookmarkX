@@ -2,8 +2,21 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import type { ThemeMode } from '@/shared/types';
 
+function isThemeMode(value: unknown): value is ThemeMode {
+  return value === 'light' || value === 'dark' || value === 'auto';
+}
+
+function readThemeMode(): ThemeMode {
+  try {
+    const stored = localStorage.getItem('theme');
+    return isThemeMode(stored) ? stored : 'auto';
+  } catch {
+    return 'auto';
+  }
+}
+
 export const useThemeStore = defineStore('theme', () => {
-  const mode = ref<ThemeMode>((localStorage.getItem('theme') as ThemeMode | null) ?? 'auto');
+  const mode = ref<ThemeMode>(readThemeMode());
   const systemDark = ref(false);
   const mediaQuery = typeof window !== 'undefined' && window.matchMedia
     ? window.matchMedia('(prefers-color-scheme: dark)')
@@ -21,9 +34,10 @@ export const useThemeStore = defineStore('theme', () => {
   }
 
   function setMode(next: ThemeMode): void {
-    mode.value = next;
+    const safeMode: ThemeMode = isThemeMode(next) ? next : 'auto';
+    mode.value = safeMode;
     try {
-      localStorage.setItem('theme', next);
+      localStorage.setItem('theme', safeMode);
     } catch {
       // ignore
     }
