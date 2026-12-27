@@ -34,6 +34,20 @@ function readUserWallpapers(): string[] {
   }
 }
 
+// 壁纸仅允许 http(s)、data:image 与扩展内相对路径；拒绝其它协议，防止 CSS 注入。
+function isAllowedWallpaperUrl(value: string): boolean {
+  if (typeof value !== 'string' || !value) return false;
+  if (/[\r\n]/.test(value)) return false;
+  return /^(https?:|data:image\/)/i.test(value) || value.startsWith('/');
+}
+
+// 构建 CSS url() 时转义反斜杠与双引号，防止逃逸出 url("...") 注入任意 CSS。
+function toCssUrl(value: string): string | null {
+  if (!isAllowedWallpaperUrl(value)) return null;
+  const escaped = value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  return `url("${escaped}")`;
+}
+
 export const useWallpaperStore = defineStore('wallpaper', () => {
   const selectedBackground = ref<string>(
     localStorage.getItem('selectedBackground') || DEFAULT_BACKGROUND_CLASS,
@@ -65,7 +79,12 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
       html.classList.add(bgClass);
       return;
     }
-    const cssUrl = `url("${originalWallpaper.value}")`;
+    const cssUrl = toCssUrl(originalWallpaper.value);
+    if (!cssUrl) {
+      // 非法壁纸 URL 回退到默认渐变背景
+      html.classList.add(DEFAULT_BACKGROUND_CLASS);
+      return;
+    }
     html.style.setProperty('--wallpaper-image', cssUrl);
     body.style.setProperty('--wallpaper-image', cssUrl);
     body.classList.add('has-wallpaper');
@@ -98,6 +117,7 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
   }
 
   function setWallpaper(url: string): void {
+    if (!isAllowedWallpaperUrl(url)) return;
     originalWallpaper.value = url;
     useDefaultBackground.value = false;
     selectedBackground.value = DEFAULT_BACKGROUND_CLASS;
@@ -134,8 +154,10 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
     if (bingLoading.value) return;
     bingLoading.value = true;
     bingError.value = '';
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 10000);
     try {
-      const response = await fetch(BING_API_URL);
+      const response = await fetch(BING_API_URL, { signal: controller.signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = (await response.json()) as { images?: BingApiImage[] };
       bingWallpapers.value = (data.images ?? [])
@@ -145,10 +167,12 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
           title: item.title ?? item.copyright ?? 'Bing Wallpaper',
           copyright: item.copyright,
           date: item.startdate,
-        }));
+        }))
+        .filter((item) => /^https?:/i.test(item.url));
     } catch (error) {
       bingError.value = error instanceof Error ? error.message : 'loadFailed';
     } finally {
+      window.clearTimeout(timeout);
       bingLoading.value = false;
     }
   }
