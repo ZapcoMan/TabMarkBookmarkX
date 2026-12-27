@@ -167,6 +167,10 @@
         "message": "晚上好👋",
         "description": "晚上的問候語"
     },
+    "defaultWelcomeName": {
+        "message": "朋友",
+        "description": "未設置用戶名時的默認歡迎稱呼"
+    },
     "linkCopied": {
         "message": "連結已複製到剪貼板",
         "description": "複製連結成功時的 toast 提示"
