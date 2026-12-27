@@ -3,6 +3,8 @@ import { sendMessage } from '@/shared/messaging';
 const NAV_BAR_ID = 'sidepanel-navigation-bar';
 
 function isSidePanelTargetPage(): boolean {
+  // 仅在普通网页（http/https）上注入，排除内部页与扩展页
+  if (!/^https?:$/.test(window.location.protocol)) return false;
   const params = new URLSearchParams(window.location.search);
   const hasParam =
     params.get('sidepanel_view') === 'true' || params.get('is_sidepanel') === 'true';
@@ -10,7 +12,6 @@ function isSidePanelTargetPage(): boolean {
   const path = window.location.pathname;
   if (path.endsWith('/sidepanel/index.html') || path.endsWith('/sidepanel.html')) return false;
   if (path.endsWith('/newtab/index.html')) return false;
-  if (document.querySelector('#sidebar-container')) return false;
   return true;
 }
 
@@ -125,26 +126,17 @@ function createNavBar(): HTMLElement {
     window.location.href = appendSidePanelParam(window.location.href);
   });
   openButton.addEventListener('click', () => {
-    try {
-      if (typeof chrome !== 'undefined' && chrome.tabs?.create) {
-        void chrome.tabs.create({ url: window.location.href });
-      } else {
-        window.open(window.location.href, '_blank');
-      }
-    } catch {
-      window.open(window.location.href, '_blank');
-    }
+    // content script 中 chrome.tabs 不可用，直接用 window.open
+    window.open(window.location.href, '_blank', 'noopener');
   });
   toggleCompact.addEventListener('click', () => {
     const compact = navBar.classList.toggle('compact-mode');
     document.body.classList.toggle('nav-compact-mode', compact);
+    // 仅写扩展存储，避免污染宿主页面 localStorage
     try {
       if (typeof chrome !== 'undefined' && chrome.storage?.local) {
         void chrome.storage.local.set({ sidepanel_nav_compact_mode: compact });
-      } else {
-        localStorage.setItem('sidepanel_nav_compact_mode', String(compact));
       }
-      localStorage.setItem('sidepanel_nav_compact_mode', String(compact));
     } catch {
       // ignore
     }
@@ -172,8 +164,6 @@ async function restoreCompactMode(navBar: HTMLElement): Promise<void> {
     if (typeof chrome !== 'undefined' && chrome.storage?.local) {
       const stored = await chrome.storage.local.get('sidepanel_nav_compact_mode');
       compact = stored.sidepanel_nav_compact_mode === true;
-    } else {
-      compact = localStorage.getItem('sidepanel_nav_compact_mode') === 'true';
     }
     if (compact) {
       navBar.classList.add('compact-mode');
