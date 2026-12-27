@@ -119,6 +119,10 @@
         "message": "Guten Abend👋",
         "description": "Abendgruß"
     },
+    "defaultWelcomeName": {
+        "message": "Freund",
+        "description": "Standard-Begrüßungsname, wenn keiner festgelegt ist"
+    },
     "linkCopied": {
         "message": "Link in die Zwischenablage kopiert",
         "description": "Toast-Nachricht, wenn ein Link erfolgreich kopiert wird"
