@@ -7,8 +7,8 @@
 ![Vite](https://img.shields.io/badge/Vite-7.x-646cff?logo=vite&logoColor=white)
 ![Manifest](https://img.shields.io/badge/Manifest-V3-4285f4?logo=googlechrome&logoColor=white)
 ![pnpm](https://img.shields.io/badge/pnpm-12.30.1-f69220?logo=pnpm&logoColor=white)
-![Version](https://img.shields.io/badge/Version-1.249-4F46E5)
-![Tests](https://img.shields.io/badge/Tests-17%20passed-success)
+![Version](https://img.shields.io/badge/Version-1.250-4F46E5)
+![Tests](https://img.shields.io/badge/Tests-38%20passed-success)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
 **把你的书签文件夹变成每天都会打开的新标签页**
@@ -69,7 +69,7 @@ TabMarkBookmarkX 将收藏夹变成新标签页，让你收藏的书签一目了
 3. 在 Chrome 打开 `chrome://extensions`（Edge 打开 `edge://extensions`），开启右上角「开发者模式」。
 4. 点击「加载已解压的扩展程序」，选择解压后的目录；加载完成后打开新标签页即可使用。
 
-> 当前 Edge 与 GitHub 版本：`1.249`；Chrome 商店版本暂时无法更新（原因见 [docs/readme-legacy.md](docs/readme-legacy.md)）。
+> 当前 Edge 与 GitHub 版本：`1.250`；Chrome 商店版本暂时无法更新（原因见 [docs/readme-legacy.md](docs/readme-legacy.md)）。
 
 ### 💻 方式二：从源码构建（开发模式）
 
@@ -87,7 +87,7 @@ pnpm dev              # 开发模式（Vite + CRXJS）
 pnpm typecheck        # vue-tsc 类型检查
 pnpm test             # vitest 单元测试
 pnpm build            # 类型检查并构建到 dist/
-pnpm verify           # 校验 dist 产物与版本号 1.249
+pnpm verify           # 校验 dist 产物与版本号 1.250
 ```
 
 在 Chrome/Edge 打开 `chrome://extensions`，开启开发者模式后加载 `dist/` 目录即可。
@@ -153,6 +153,7 @@ TabMark-Bookmark-New-Tab/
 │   ├── styles/                     # 应用样式（output/styles/sidepanel）
 │   └── tests/                      # Vitest 单元测试
 └── 📂 .github/workflows/           # GitHub Actions
+    ├── ci.yml                      # push / PR 校验门禁（typecheck→test→build→verify）
     ├── pages.yml                   # 官网部署到 GitHub Pages
     └── release-node.yml            # v* tag 触发的 Release 构建与发布
 ```
@@ -161,24 +162,27 @@ TabMark-Bookmark-New-Tab/
 
 ## 🧪 测试说明
 
-项目使用 Vitest 提供单元测试，覆盖欢迎语模板解析、搜索引擎、存储兼容、颜色处理与书签工具等模块。
+项目使用 Vitest 提供单元测试，覆盖欢迎语模板解析、搜索引擎、存储兼容、颜色处理、书签工具、URL 安全校验、设置校验与侧边栏导航状态机等模块。
 
 | 测试文件 | 用例数 | 覆盖内容 |
 |---------|-------|---------|
 | `src/tests/welcome.test.ts` | 5 | 欢迎语模板变量、用户名优先级、默认回退与长度截断 |
-| `src/tests/search-engines.test.ts` | 3 | 搜索引擎 URL 与配置 |
+| `src/tests/search-engines.test.ts` | 5 | 搜索引擎 URL、分类与自定义模板协议校验 |
 | `src/tests/storage.test.ts` | 3 | 同步设置 key 兼容性与默认值 |
 | `src/tests/colors.test.ts` | 3 | 颜色提取与对比度工具 |
-| `src/tests/bookmarks.test.ts` | 3 | 书签处理工具 |
-| **总计** | **17** | **✅ 100% 通过** |
+| `src/tests/bookmarks.test.ts` | 4 | 书签处理工具、节点转换与扁平索引 |
+| `src/tests/url-safety.test.ts` | 7 | URL 协议白名单、绕过防护与 sidepanel 参数拼接 |
+| `src/tests/settings-validation.test.ts` | 5 | 同步设置类型、范围与数组结构校验 |
+| `src/tests/nav-state.test.ts` | 6 | 侧边栏导航历史状态机（追加/截断/限长/步进） |
+| **总计** | **38** | **✅ 100% 通过** |
 
 **快速运行：**
 
 ```bash
 pnpm typecheck        # vue-tsc 类型检查
-pnpm test             # 运行全部单元测试（5 个测试文件 / 17 个用例）
+pnpm test             # 运行全部单元测试（8 个测试文件 / 38 个用例）
 pnpm build            # 类型检查并构建到 dist/
-pnpm verify           # 校验 dist 产物与版本号 1.249
+pnpm verify           # 校验 dist 产物与版本号 1.250
 ```
 
 Release 工作流同样执行上述门禁，并校验 `dist/manifest.json` 版本与 i18n / 图片资源完整性。
@@ -207,7 +211,7 @@ Release 工作流同样执行上述门禁，并校验 `dist/manifest.json` 版�
 
 ### 2. 为什么 Chrome 商店版本不是最新？
 
-由于 Chrome 商店新条款不允许扩展同时修改新标签页和搜索功能，Chrome 商店版本暂时无法更新（当前仍为 `1.243`）；请下载 GitHub Releases 中的最新版本或使用 Edge 版本（`1.249`）。详细说明见 [docs/readme-legacy.md](docs/readme-legacy.md)。
+由于 Chrome 商店新条款不允许扩展同时修改新标签页和搜索功能，Chrome 商店版本暂时无法更新（当前仍为 `1.243`）；请下载 GitHub Releases 中的最新版本或使用 Edge 版本（`1.250`）。详细说明见 [docs/readme-legacy.md](docs/readme-legacy.md)。
 
 ### 3. 设置与书签数据会上传到服务器吗？
 
@@ -246,5 +250,5 @@ Release 工作流同样执行上述门禁，并校验 `dist/manifest.json` 版�
 
 ---
 
-*最后更新时间：2026-12-26*
-*最新版本：v1.249 — 搜索框宽度设置、搜索建议布局与侧边栏边缘按钮修复、文档同步，详见 [changelog.md](changelog.md)*
+*最后更新时间：2026-12-27*
+*最新版本：v1.250 — 安全加固（URL 协议白名单、background 消息校验、iframe sandbox）、侧边栏加宽与书签树性能优化、设置与壁纸修复、测试扩容与 CI 门禁，详见 [changelog.md](changelog.md)*
