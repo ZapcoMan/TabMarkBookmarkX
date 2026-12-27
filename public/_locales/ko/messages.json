@@ -171,6 +171,10 @@
         "message": "안녕하세요👋",
         "description": "저녁 인사"
     },
+    "defaultWelcomeName": {
+        "message": "친구",
+        "description": "사용자 이름 미설정 시 기본 환영 호칭"
+    },
     "linkCopied": {
         "message": "링크가 클립보드에 복사되었습니다",
         "description": "링크 복사 성공 시의 토스트 알림"
