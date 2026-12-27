@@ -13,10 +13,12 @@
     "storage",
     "history",
     "tabGroups",
-    "management",
     "sidePanel",
     "commands",
     "tabs"
+  ],
+  "optional_permissions": [
+    "management"
   ],
   "host_permissions": [
     "https://*/*",
