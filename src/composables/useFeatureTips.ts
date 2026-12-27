@@ -1,5 +1,6 @@
 import { reactive } from 'vue';
 import { t } from '@/shared/i18n';
+import { getAppVersion } from '@/shared/version';
 import { useUiStore } from '@/stores/ui';
 
 interface FeatureEntry {
@@ -76,14 +77,7 @@ export function useFeatureTips() {
     } catch {
       lastVersion = '0.0.0';
     }
-    let currentVersion = '1.249';
-    try {
-      if (typeof chrome !== 'undefined' && chrome.runtime?.getManifest) {
-        currentVersion = chrome.runtime.getManifest().version || currentVersion;
-      }
-    } catch {
-      currentVersion = '1.249';
-    }
+    const currentVersion = getAppVersion();
     if (compareVersion(currentVersion, lastVersion) > 0) {
       queue = FEATURES.filter((item) => {
         if (compareVersion(item.version, lastVersion) <= 0) return false;
