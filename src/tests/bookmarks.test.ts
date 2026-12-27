@@ -74,7 +74,7 @@ describe('bookmark utils', () => {
     const converted = toBookmarkNode(chromeTree);
     expect(converted.children?.[0]?.children?.[1]?.title).toBe('Folder');
     const index = buildBookmarkIndex([converted]);
-    expect(index.size).toBe(4);
+    expect(index.size).toBe(5); // 根节点 + 书签栏 + 两个书签 + 子文件夹
     expect(index.get('12')?.url).toBe('https://b.example.com/');
     expect(index.get('99')).toBeUndefined();
   });
