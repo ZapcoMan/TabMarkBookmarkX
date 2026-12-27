@@ -1,9 +1,40 @@
 import { SIDEPANEL_PATH, SYNC_DEFAULTS, STORAGE_KEYS } from '@/shared/constants';
 import { sendTabMessage } from '@/shared/messaging';
 import type { BookmarkNode, MessageRequest, SidePanelNavState } from '@/shared/types';
+import { filterSafeUrls, isEmbeddableUrl, isSafeNavigationUrl } from '@/shared/url-safety';
 
 const openingTabs = new Set<string>();
-let sidePanelState = { isOpen: false };
+// 单次批量打开标签页上限，防止被诱导批量开标签
+const MAX_OPEN_TABS = 50;
+// 侧栏导航历史上限，防止存储无限增长
+const MAX_NAV_HISTORY = 100;
+const SIDEPANEL_ACTIVE_KEY = 'sidepanel_active';
+
+// 仅接受来自本扩展页面（newtab/sidepanel/设置）的消息，排除任意网页上的 content script。
+function isExtensionContext(sender: chrome.runtime.MessageSender): boolean {
+  return (
+    sender.id === chrome.runtime.id &&
+    typeof sender.url === 'string' &&
+    sender.url.startsWith(`chrome-extension://${chrome.runtime.id}/`)
+  );
+}
+
+async function readSidePanelOpen(): Promise<boolean> {
+  try {
+    const stored = await chrome.storage.session.get(SIDEPANEL_ACTIVE_KEY);
+    return stored[SIDEPANEL_ACTIVE_KEY] === true;
+  } catch {
+    return false;
+  }
+}
+
+async function writeSidePanelOpen(isOpen: boolean): Promise<void> {
+  try {
+    await chrome.storage.session.set({ [SIDEPANEL_ACTIVE_KEY]: isOpen });
+  } catch {
+    // storage.session 不可用时忽略
+  }
+}
 
 function toBookmarkNode(node: chrome.bookmarks.BookmarkTreeNode): BookmarkNode {
   return {
@@ -86,6 +117,12 @@ async function pushHistory(url: string, truncate = true): Promise<SidePanelNavSt
     history = [...history.slice(0, currentIndex + 1), url];
     currentIndex += 1;
   }
+  // 限制历史长度，丢弃最旧条目（保留 SIDEPANEL_PATH 起点）
+  if (history.length > MAX_NAV_HISTORY) {
+    const overflow = history.length - MAX_NAV_HISTORY;
+    history = history.slice(overflow);
+    currentIndex = Math.max(0, currentIndex - overflow);
+  }
   const next = { history, currentIndex };
   await writeNavState(next);
   return next;
@@ -115,15 +152,15 @@ async function toggleSidePanel(): Promise<void> {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) return;
-    if (sidePanelState.isOpen) {
+    const isOpen = await readSidePanelOpen();
+    if (isOpen) {
       await chrome.sidePanel.setOptions({ enabled: false });
-      sidePanelState.isOpen = false;
+      await writeSidePanelOpen(false);
       return;
     }
     await chrome.sidePanel.setOptions({ tabId: tab.id, path: SIDEPANEL_PATH, enabled: true });
     await chrome.sidePanel.open({ tabId: tab.id });
-    sidePanelState.isOpen = true;
-    await chrome.storage.session?.set({ sidepanel_active: true });
+    await writeSidePanelOpen(true);
     const tabId = tab.id;
     setTimeout(() => {
       void sendTabMessage(tabId, { action: 'sidepanelNavigation', isSidePanel: true });
@@ -134,9 +171,10 @@ async function toggleSidePanel(): Promise<void> {
 }
 
 async function handleOpenMultipleTabsAndGroup(request: MessageRequest): Promise<Record<string, unknown>> {
-  const urls = Array.isArray(request.urls) ? (request.urls as string[]) : [];
+  const rawUrls = Array.isArray(request.urls) ? (request.urls as string[]) : [];
   const groupName = typeof request.groupName === 'string' ? request.groupName : 'TabMarkBookmarkX';
-  const uniqueUrls = urls.filter((url) => typeof url === 'string' && url.length > 0 && !openingTabs.has(url));
+  const safeUrls = filterSafeUrls(rawUrls.filter((url) => typeof url === 'string')).slice(0, MAX_OPEN_TABS);
+  const uniqueUrls = safeUrls.filter((url) => url.length > 0 && !openingTabs.has(url));
   if (uniqueUrls.length === 0) {
     return { success: false, error: 'No URLs to open' };
   }
@@ -176,6 +214,7 @@ async function handleOpenMultipleTabsAndGroup(request: MessageRequest): Promise<
 
 function normalizeSidePanelUrl(url: string): string {
   if (!url) return SIDEPANEL_PATH;
+  if (!isEmbeddableUrl(url)) return url;
   if (url.includes('sidepanel.html') || url.includes('sidepanel_view=')) return url;
   const separator = url.includes('?') ? '&' : '?';
   return `${url}${separator}sidepanel_view=true`;
@@ -196,6 +235,7 @@ async function handleMessage(request: MessageRequest, sender: chrome.runtime.Mes
       return { defaultBookmarkId: stored[STORAGE_KEYS.defaultBookmarkId] ?? null };
     }
     case 'setDefaultBookmarkId': {
+      if (!isExtensionContext(sender)) return { success: false, error: 'Forbidden' };
       const defaultBookmarkId = typeof request.defaultBookmarkId === 'string' ? request.defaultBookmarkId : null;
       await chrome.storage.local.set({ [STORAGE_KEYS.defaultBookmarkId]: defaultBookmarkId });
       return { success: true };
@@ -203,6 +243,7 @@ async function handleMessage(request: MessageRequest, sender: chrome.runtime.Mes
     case 'openMultipleTabsAndGroup':
       return handleOpenMultipleTabsAndGroup(request);
     case 'updateFloatingBallSetting': {
+      if (!isExtensionContext(sender)) return { success: false, error: 'Forbidden' };
       const enabled = request.enabled !== false;
       await chrome.storage.sync.set({ enableFloatingBall: enabled });
       const tabs = await chrome.tabs.query({});
@@ -283,7 +324,8 @@ async function handleMessage(request: MessageRequest, sender: chrome.runtime.Mes
     }
     case 'openUrlInSidePanel': {
       const rawUrl = typeof request.url === 'string' ? request.url : SIDEPANEL_PATH;
-      const url = rawUrl.startsWith('http') ? normalizeSidePanelUrl(rawUrl) : rawUrl;
+      if (!isSafeNavigationUrl(rawUrl)) return { success: false, error: 'Unsafe URL' };
+      const url = isEmbeddableUrl(rawUrl) ? normalizeSidePanelUrl(rawUrl) : rawUrl;
       const state = request.updateHistory === false ? await readNavState() : await pushHistory(url);
       await chrome.storage.local.set({ sidePanelTargetUrl: url });
       try {
@@ -302,6 +344,7 @@ async function handleMessage(request: MessageRequest, sender: chrome.runtime.Mes
     case 'openInSidePanel': {
       const url = typeof request.url === 'string' ? request.url : '';
       if (!url) return { success: false, error: 'URL is required' };
+      if (!isSafeNavigationUrl(url)) return { success: false, error: 'Unsafe URL' };
       if (openingTabs.has(url)) {
         return { success: false, error: 'URL is already being opened' };
       }
@@ -316,6 +359,7 @@ async function handleMessage(request: MessageRequest, sender: chrome.runtime.Mes
       }
     }
     case 'updateBookmarkDisplay': {
+      if (!isExtensionContext(sender)) return { success: false, error: 'Forbidden' };
       const folderId = typeof request.folderId === 'string' ? request.folderId : '';
       const tabs = await chrome.tabs.query({});
       await Promise.all(
@@ -343,8 +387,9 @@ async function handleMessage(request: MessageRequest, sender: chrome.runtime.Mes
       }
     }
     case 'checkSidePanelStatus':
-      return { isOpen: sidePanelState.isOpen };
+      return { isOpen: await readSidePanelOpen() };
     case 'reloadExtension':
+      if (!isExtensionContext(sender)) return { success: false, error: 'Forbidden' };
       chrome.runtime.reload();
       return { success: true };
     case 'sidepanelNavigation':
