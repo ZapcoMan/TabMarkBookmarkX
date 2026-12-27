@@ -1,5 +1,53 @@
 # Changelog
 
+## v1.250
+
+### 新增 / 改动
+
+- 新增 `src/shared/url-safety.ts` 统一 URL 协议白名单（导航协议白名单 + 仅 http/https 可嵌入 iframe）及共享 `appendSidePanelView`；`useOpenUrl`、`SearchBar`、`SearchEngineDialog`、自定义引擎加载、`BookmarkCard` href、`ui.openSideFrame`、`MainPage` 侧栏 iframe 与 `background` 全部接入，iframe 增加 `sandbox` 限制。
+- 新增 `src/shared/nav-state.ts` 侧栏导航历史状态机纯函数（创建 / 派生 / 追加 / 步进，历史上限 100 条），`background` 迁移使用；新增 `src/shared/settings-validation.ts` 校验同步设置的布尔 / 数值范围 / 字符串 / 数组结构。
+- 新增 `src/shared/app-entry.ts` 统一新标签页与侧边栏挂载入口；新增 `src/shared/version.ts` 版本读取（manifest 为单一来源，回退常量同步 `1.250`）。
+- 新增 `.github/workflows/ci.yml`：push（master / main）与 Pull Request 自动执行 typecheck → test → build → verify 门禁。
+- `manifest.json` 的 `management` 从 `permissions` 移至 `optional_permissions`，消除安装期「管理应用和扩展」警告；设置页书签清理入口改为点击时按需申请权限（`chrome.permissions.request`），未安装时弹确认框「前往安装」跳转商店。
+- 设置页 4 组面板（外观 / 布局 / 搜索 / 其他）改为异步组件，并按首次访问按需挂载，访问过后保留表单状态；侧边栏宽度引入 CSS 变量 `--sidebar-width`（18rem）作为单一来源。
+- 欢迎语默认称呼改为中性 `Friend` 并支持自定义默认值，9 种语言包新增 `defaultWelcomeName` 文案。
+
+### 修复
+
+- **侧边栏宽度不够导致书签列表显示不全**：`.custom-width` 固定 16rem 且作为 flex 子项会被主内容区压缩；现 `--sidebar-width: 18rem` + `flex-shrink: 0` / `min-width`，收起态偏移、`#toggle-sidebar` 与 `.default-folders-tabs` 位置全部改用变量，`main` 增加 `min-width: 0`，文件夹树每层缩进由 16px 调整为 12px，深层文件夹名可完整显示。
+- **书签超过 120 条的文件夹无法继续加载**：`#bookmarks-list` 无内部滚动导致 `@scroll` 永不触发，改用 IntersectionObserver 哨兵触发 `loadMore`。
+- 编辑书签、重命名文件夹失败时仍提示「保存成功」：改为根据返回值提示成功 / 失败。
+- `MainPage` 的 `enableQuickLinks` 条件在 key 缺失时恒真（任意同步设置变更都会刷新快捷链接），且监听器在 `await` 之后注册存在泄漏风险：已修正条件与注册时序并在卸载时清理。
+- 滑杆类设置（书签宽度 / 卡片高度 / 容器宽度 / 搜索框宽度）每次 `input` 直写 `chrome.storage.sync` 有配额超限静默丢失风险：改为 400ms debounce 合并写入，`pagehide` / `visibilitychange` 前落盘。
+- 壁纸 URL 直接拼接进 CSS `url("...")` 可被引号逃逸注入：增加协议白名单与转义，Bing 壁纸请求加超时与 URL 校验，缩略图复用安全 `toCssUrl`；修正上传失败误报为「大小不能超过 10MB」。
+- 内容脚本：AI 站点自动填充改为精确域名匹配（修复 `hostname.includes` 被子串域名绕过）且只填充不自动点击发送；选中搜索引擎改存扩展存储（不再读写宿主页面 `localStorage`）；Shadow DOM 改为 `closed`；悬浮球 tooltip 去除 `innerHTML` 拼接；书签链接仅安全协议渲染；侧栏导航仅 http/https 页面注入、compact 模式仅写扩展存储，移除不可用的 `chrome.tabs.create` 死代码。
+- background：`reloadExtension` 等消息增加 sender 校验；侧栏打开状态持久化到 `chrome.storage.session`（MV3 Service Worker 重启不丢失）；去除全部 `setTimeout` 依赖（`openingTabs` 改为时间戳 TTL、`sidepanelNavigation` 改为直发）；批量开标签页增加 URL 白名单与上限 50、导航历史上限 100、`openUrlInSidePanel` 协议校验；打开全部书签前确认并过滤非安全协议。
+- `normalizeUrl` 拒绝 `javascript:` / `data:` 等非安全协议；`readLocalStorage` 解析失败返回 fallback 而非原始字符串；主题模式增加白名单校验并容忍 `localStorage` 读取异常。
+- ConfirmDialog 支持自定义确认按钮文案；QR 对话框「复制二维码」改为复制图片、不支持时回退复制链接；文件夹卡片未命名文案走 i18n；年度进度改为响应式定时刷新；快捷链接 `lastVisit` 不再误用 `visitCount`；`onMessage` 同步 handler 正确回传 `sendResponse`；统一 ChatGPT / 豆包搜索 URL 并移除不存在的 `claude` 分类；搜索书签建议限制条数。
+
+### 性能
+
+- 书签树加载后一次构建 `id -> node` 索引 Map：`findInTree` O(1)、`buildPath` O(depth)；新增 `currentPathIds` 祖先集合，侧边栏节点展开判断由递归子树 O(N²) 降为 O(1)。
+- 书签卡片颜色缓存由「每张卡片全量读写 JSON」改为内存常驻 + 200ms debounce 批量落盘（上限 1500 条，淘汰最早条目）。
+- 设置页 4 组面板拆为独立异步 chunk，主 chunk 246.02 kB → 229.89 kB（gzip 87.30 kB → 83.59 kB）。
+
+### 测试与质量
+
+- 测试规模从 5 个文件 17 个用例扩充为 **8 个文件 38 个用例**：新增 `url-safety.test.ts`（7）、`nav-state.test.ts`（6）、`settings-validation.test.ts`（5），扩充 `bookmarks.test.ts`（4）与 `search-engines.test.ts`（5）。
+- `tsconfig.json` 开启 `noUnusedLocals` 与 `noUnusedParameters`（全量类型检查 0 错误）。
+- 本地门禁全部通过：`pnpm typecheck`、`pnpm test`（38/38）、`pnpm build`、`pnpm verify`（`dist/manifest.json` 版本 1.250、images=70、locales=9）。
+- 重复实现合并：`toBookmarkNode` / `buildBookmarkIndex` 收敛至 `utils/bookmarks.ts`，`appendSidePanelView` 三处收敛至 `shared/url-safety.ts`，两份 `main.ts` 收敛至 `shared/app-entry.ts`，`background` 导航状态机迁至 `shared/nav-state.ts`；`scripts/verify-dist.mjs` 版本日志改为读取 `package.json`，消除硬编码版本号。
+- 发布沿用 `release-node.yml`（`v*` tag 触发 pnpm frozen-lockfile 安装、typecheck、test、build、verify、打包 `TabMarkBookmarkX-v1.250.zip`）与 `pages.yml`（`site/**` 推送 `master` 时部署官网）；本次涉及文件仍按「一个文件一次提交」记录，历史 tag 保持不动。
+
+### 破坏性变更 BREAKING
+
+- 无。`management` 由安装期权限调整为可选权限，仅影响「书签清理与统计」工具探测：首次点击时浏览器会弹出权限确认，拒绝后仍可前往商店安装；存储 key、消息协议与书签数据均不变。
+
+### 边界 / 未实测
+
+- 真实 Chrome / Edge 加载 `dist/` 后的 18rem 侧边栏、深层文件夹树、设置页异步面板切换及深浅主题视觉需人工最终确认；本次已完成类型检查、单元测试、构建与产物校验。
+- GitHub Pages 依赖仓库 `Settings → Pages → Source = GitHub Actions`，若未开启 Pages 工作流可能失败。
+
 ## v1.249
 
 ### 新增 / 改动
