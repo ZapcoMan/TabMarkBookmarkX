@@ -5,6 +5,7 @@ import { sendMessage } from '@/shared/messaging';
 import { getLocal, getSync, setLocal, setSync } from '@/shared/storage';
 import type { BookmarkNode, BreadcrumbItem, DefaultFolderItem, DefaultFoldersData } from '@/shared/types';
 import { collectBookmarkUrls, findNodeById, sortByIndex } from '@/utils/bookmarks';
+import { filterSafeUrls } from '@/shared/url-safety';
 
 function toNode(node: chrome.bookmarks.BookmarkTreeNode): BookmarkNode {
   return {
@@ -232,7 +233,7 @@ export const useBookmarksStore = defineStore('bookmarks', () => {
   async function openAllBookmarks(folderId: string): Promise<number> {
     const node = findInTree(folderId);
     if (!node) return 0;
-    const urls = collectBookmarkUrls(node);
+    const urls = filterSafeUrls(collectBookmarkUrls(node));
     if (urls.length === 0) return 0;
     await sendMessage({
       action: 'openMultipleTabsAndGroup',
