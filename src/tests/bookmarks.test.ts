@@ -51,6 +51,8 @@ describe('bookmark utils', () => {
   it('normalizes urls and detects internal schemes', () => {
     expect(normalizeUrl('example.com')).toBe('https://example.com');
     expect(normalizeUrl('https://example.com')).toBe('https://example.com');
+    expect(normalizeUrl('javascript:alert(1)')).toBe('');
+    expect(normalizeUrl('data:text/html,<script>')).toBe('');
     expect(isInternalUrl('chrome://history')).toBe(true);
     expect(isInternalUrl('chrome-extension://abc/page.html')).toBe(true);
     expect(isInternalUrl('https://example.com')).toBe(false);

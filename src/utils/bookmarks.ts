@@ -1,4 +1,5 @@
 import type { BookmarkNode } from '@/shared/types';
+import { isSafeNavigationUrl } from '@/shared/url-safety';
 
 export function flattenBookmarks(nodes: BookmarkNode[]): BookmarkNode[] {
   const out: BookmarkNode[] = [];
@@ -37,7 +38,10 @@ export function isInternalUrl(url: string): boolean {
 export function normalizeUrl(url: string): string {
   const trimmed = url.trim();
   if (!trimmed) return '';
-  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return trimmed;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) {
+    // 已带协议时仅保留安全协议，拒绝 javascript:/data: 等
+    return isSafeNavigationUrl(trimmed) ? trimmed : '';
+  }
   return `https://${trimmed}`;
 }
 
