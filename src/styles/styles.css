@@ -1349,7 +1349,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
   position: fixed;
   top: 40%;  /* 垂直居中 */
   transform: translateY(-50%);  /* 垂直居中偏移 */
-  left: 16rem;  /* 与侧边栏宽度对应 */
+  left: var(--sidebar-width, 18rem);  /* 与侧边栏宽度保持单一来源 */
   padding: 8px 2px;  /* 调整内边距 */
   display: none; /* 默认隐藏 */
   flex-direction: column;  /* 改为垂直布局 */
