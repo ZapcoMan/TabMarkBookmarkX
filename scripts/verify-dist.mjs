@@ -36,10 +36,11 @@ if (!existsSync(manifestPath)) {
   for (const script of manifest.content_scripts ?? []) {
     for (const js of script.js ?? []) assertFile(js, '内容脚本');
   }
-  const requiredPermissions = ['bookmarks', 'favicon', 'storage', 'history', 'tabGroups', 'management', 'sidePanel', 'commands', 'tabs'];
+  const requiredPermissions = ['bookmarks', 'favicon', 'storage', 'history', 'tabGroups', 'sidePanel', 'commands', 'tabs'];
   for (const permission of requiredPermissions) {
     if (!(manifest.permissions ?? []).includes(permission)) fail(`缺少权限: ${permission}`);
   }
+  if (!(manifest.optional_permissions ?? []).includes('management')) fail('缺少可选权限: management');
   if (!manifest.commands?.open_side_panel) fail('缺少快捷键命令 open_side_panel');
 }
 
