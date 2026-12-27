@@ -75,7 +75,8 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
             if (!entry.url || isInternalUrl(entry.url)) continue;
             const domain = getDomain(entry.url);
             if (!domain || blocked.has(domain)) continue;
-            const lastVisit = entry.lastVisitTime ?? entry.visitCount ?? Date.now();
+            // visitCount 是访问次数而非时间戳，不能用作 lastVisit 回退
+            const lastVisit = entry.lastVisitTime ?? 0;
             const existing = map.get(domain);
             if (!existing) {
               map.set(domain, {
