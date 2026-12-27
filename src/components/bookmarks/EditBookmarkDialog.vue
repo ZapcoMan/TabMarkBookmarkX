@@ -35,17 +35,20 @@ async function submit(): Promise<void> {
   saving.value = true;
   try {
     const state = ui.editBookmark;
+    let ok = true;
     if (state.kind === 'quickLink' && state.fixedId) {
       await quickLinks.updateFixedShortcut(state.fixedId, { name: title, url: link });
     } else if (state.id) {
-      await bookmarks.updateBookmark(state.id, { title, url: link });
+      ok = await bookmarks.updateBookmark(state.id, { title, url: link });
+    }
+    if (!ok) {
+      ui.showToast(t('saveFailed', '保存失败'));
+      return;
     }
     const callback = state.onSaved;
-    const savedLink = link;
     close();
     if (callback) callback();
     ui.showToast(t('saveSuccess', '保存成功'));
-    void savedLink;
   } finally {
     saving.value = false;
   }
