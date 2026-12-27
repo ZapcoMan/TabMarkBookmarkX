@@ -119,6 +119,10 @@
         "message": "Bonsoir👋",
         "description": "Message de salutation du soir"
     },
+    "defaultWelcomeName": {
+        "message": "Ami",
+        "description": "Nom de bienvenue par défaut lorsqu'aucun n'est défini"
+    },
     "linkCopied": {
         "message": "Lien copié dans le presse-papiers",
         "description": "Message toast lorsque un lien est copié avec succès"
