@@ -1,12 +1,7 @@
 import { useSettingsStore } from '@/stores/settings';
 import { useUiStore } from '@/stores/ui';
 import { isInternalUrl } from '@/utils/bookmarks';
-import { isEmbeddableUrl, isSafeNavigationUrl } from '@/shared/url-safety';
-
-function appendSidePanelView(url: string): string {
-  if (!isEmbeddableUrl(url) || url.includes('sidepanel_view=')) return url;
-  return `${url}${url.includes('?') ? '&' : '?'}sidepanel_view=true`;
-}
+import { appendSidePanelView, isEmbeddableUrl, isSafeNavigationUrl } from '@/shared/url-safety';
 
 export function useOpenUrl() {
   const settingsStore = useSettingsStore();
