@@ -21,7 +21,7 @@ if (!existsSync(manifestPath)) {
 } else {
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-  if (manifest.version !== '1.249') fail(`dist/manifest.json 版本应为 1.249，实际 ${manifest.version}`);
+  // 版本以 package.json 为单一来源，避免硬编码版本号升版漏改
   if (manifest.version !== pkg.version) fail(`manifest (${manifest.version}) 与 package.json (${pkg.version}) 版本不一致`);
   if (manifest.manifest_version !== 3) fail('manifest_version 必须为 3');
   const newtab = manifest.chrome_url_overrides?.newtab;
