@@ -54,6 +54,18 @@ function addCustomEngine(): void {
     ui.showToast(t('searchEngineUrlInvalid', '搜索 URL 必须包含 %s 占位符'));
     return;
   }
+  // 协议白名单：把 %s 替换为普通词后解析，仅允许 http/https，
+  // 阻断 javascript:alert(1)//%s 一类在扩展上下文执行的模板。
+  let protocol = '';
+  try {
+    protocol = new URL(url.replace(/%s/g, 'query')).protocol.toLowerCase();
+  } catch {
+    protocol = '';
+  }
+  if (protocol !== 'http:' && protocol !== 'https:') {
+    ui.showToast(t('searchEngineUrlProtocol', '搜索 URL 仅支持 http/https 协议'));
+    return;
+  }
   searchStore.addCustomEngine({ label: name, url, icon: form.icon.trim() });
   form.name = '';
   form.url = '';
