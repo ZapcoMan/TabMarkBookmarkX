@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildBookmarkIndex,
   collectBookmarkUrls,
   findNodeById,
   flattenBookmarks,
@@ -8,6 +9,7 @@ import {
   isInternalUrl,
   normalizeUrl,
   sortByIndex,
+  toBookmarkNode,
 } from '@/utils/bookmarks';
 import type { BookmarkNode } from '@/shared/types';
 
@@ -46,6 +48,35 @@ describe('bookmark utils', () => {
     expect(sortByIndex(bar?.children ?? []).map((item) => item.id)).toEqual(['11', '10']);
     expect(getDomain('https://www.github.com/foo')).toBe('github.com');
     expect(getDomain('not a url')).toBe('not a url');
+  });
+
+  it('converts chrome bookmark nodes and builds a flat id index', () => {
+    const chromeTree: chrome.bookmarks.BookmarkTreeNode = {
+      id: '0',
+      title: '',
+      children: [
+        {
+          id: '1',
+          title: 'Bookmarks Bar',
+          children: [
+            { id: '10', parentId: '1', index: 0, title: 'A', url: 'https://a.example.com/' },
+            {
+              id: '11',
+              parentId: '1',
+              index: 1,
+              title: 'Folder',
+              children: [{ id: '12', parentId: '11', index: 0, title: 'B', url: 'https://b.example.com/' }],
+            },
+          ],
+        },
+      ],
+    };
+    const converted = toBookmarkNode(chromeTree);
+    expect(converted.children?.[0]?.children?.[1]?.title).toBe('Folder');
+    const index = buildBookmarkIndex([converted]);
+    expect(index.size).toBe(4);
+    expect(index.get('12')?.url).toBe('https://b.example.com/');
+    expect(index.get('99')).toBeUndefined();
   });
 
   it('normalizes urls and detects internal schemes', () => {
