@@ -4,21 +4,13 @@ import { MAX_DEFAULT_FOLDERS, STORAGE_KEYS } from '@/shared/constants';
 import { sendMessage } from '@/shared/messaging';
 import { getLocal, getSync, setLocal, setSync } from '@/shared/storage';
 import type { BookmarkNode, BreadcrumbItem, DefaultFolderItem, DefaultFoldersData } from '@/shared/types';
-import { collectBookmarkUrls, findNodeById, sortByIndex } from '@/utils/bookmarks';
+import {
+  buildBookmarkIndex,
+  collectBookmarkUrls,
+  sortByIndex,
+  toBookmarkNode,
+} from '@/utils/bookmarks';
 import { filterSafeUrls } from '@/shared/url-safety';
-
-function toNode(node: chrome.bookmarks.BookmarkTreeNode): BookmarkNode {
-  return {
-    id: node.id,
-    parentId: node.parentId,
-    index: node.index,
-    url: node.url,
-    title: node.title ?? '',
-    dateAdded: node.dateAdded,
-    dateGroupModified: node.dateGroupModified,
-    children: node.children?.map(toNode),
-  };
-}
 
 function hasBookmarksApi(): boolean {
   return typeof chrome !== 'undefined' && !!chrome.bookmarks;
@@ -51,21 +43,30 @@ export const useBookmarksStore = defineStore('bookmarks', () => {
     return crumb?.title ?? '';
   });
 
+  // 树结构加载后只构建一次索引，后续查找/回溯均为 O(1)/O(depth)
+  const nodeIndex = computed<Map<string, BookmarkNode>>(() => buildBookmarkIndex(tree.value));
+
   function findInTree(id: string): BookmarkNode | null {
-    return findNodeById(tree.value, id);
+    return nodeIndex.value.get(id) ?? null;
   }
 
   function buildPath(id: string): BookmarkNode[] {
     const chain: BookmarkNode[] = [];
-    let cursor = findInTree(id);
+    const index = nodeIndex.value;
+    let cursor = index.get(id) ?? null;
     let guard = 0;
     while (cursor && guard < 50) {
       chain.unshift(cursor);
-      cursor = cursor.parentId ? findInTree(cursor.parentId) : null;
+      cursor = cursor.parentId ? index.get(cursor.parentId) ?? null : null;
       guard += 1;
     }
     return chain;
   }
+
+  // 从根到当前文件夹的 id 集合，供侧边栏节点 O(1) 判断自身是否为当前路径祖先
+  const currentPathIds = computed<Set<string>>(
+    () => new Set(buildPath(currentFolderId.value).map((item) => item.id)),
+  );
 
   async function loadTree(): Promise<void> {
     if (!hasBookmarksApi()) {
@@ -74,7 +75,7 @@ export const useBookmarksStore = defineStore('bookmarks', () => {
     }
     try {
       const raw = await chrome.bookmarks.getTree();
-      tree.value = raw.map(toNode);
+      tree.value = raw.map(toBookmarkNode);
     } catch (error) {
       console.warn('[bookmarks] Failed to load tree:', error);
     }
@@ -95,7 +96,7 @@ export const useBookmarksStore = defineStore('bookmarks', () => {
       if (!node && hasBookmarksApi()) {
         try {
           const [rawNode] = await chrome.bookmarks.get(folderId);
-          if (rawNode) node = toNode(rawNode);
+          if (rawNode) node = toBookmarkNode(rawNode);
         } catch {
           node = null;
         }
@@ -254,6 +255,7 @@ export const useBookmarksStore = defineStore('bookmarks', () => {
     loading,
     folderTree,
     currentFolderTitle,
+    currentPathIds,
     init,
     loadTree,
     refresh,
