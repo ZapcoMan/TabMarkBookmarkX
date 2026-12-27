@@ -34,7 +34,7 @@ function cancel(): void {
           {{ t('cancelButton', '取消') }}
         </button>
         <button id="confirm-delete-button" class="delete-button" type="button" :disabled="busy" @click="confirm">
-          {{ t('confirmDeleteButton', '删除') }}
+          {{ ui.confirmDialog.confirmLabel || t('confirmDeleteButton', '删除') }}
         </button>
       </div>
     </div>
