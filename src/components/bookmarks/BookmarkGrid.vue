@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import BookmarkCard from '@/components/bookmarks/BookmarkCard.vue';
 import FolderCard from '@/components/bookmarks/FolderCard.vue';
 import { t } from '@/shared/i18n';
@@ -11,6 +11,7 @@ import { useSortable } from '@/composables/useSortable';
 const bookmarks = useBookmarksStore();
 const settingsStore = useSettingsStore();
 const listRef = ref<HTMLElement | null>(null);
+const sentinelRef = ref<HTMLElement | null>(null);
 
 const { visibleItems, hasMore, loadMore, reset } = useVirtualScroll(() => bookmarks.children, 120);
 
@@ -19,6 +20,38 @@ watch(() => bookmarks.currentFolderId, () => reset());
 function onScroll(): void {
   if (hasMore.value) loadMore();
 }
+
+// #bookmarks-list 为 height:auto，自身不产生滚动，@scroll 永不触发。
+// 用 IntersectionObserver 观察列表底部哨兵，随外层滚动容器接近视口时增量加载。
+let observer: IntersectionObserver | null = null;
+
+function loadMoreAndRecheck(): void {
+  if (!hasMore.value) return;
+  loadMore();
+  // DOM 增长后重新观察哨兵，强制重新求交，确保持续加载直至哨兵离开预加载区
+  void nextTick(() => {
+    if (sentinelRef.value && observer) {
+      observer.unobserve(sentinelRef.value);
+      observer.observe(sentinelRef.value);
+    }
+  });
+}
+
+onMounted(() => {
+  if (typeof IntersectionObserver === 'undefined') return;
+  observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) loadMoreAndRecheck();
+    },
+    { root: null, rootMargin: '600px 0px' },
+  );
+  if (sentinelRef.value) observer.observe(sentinelRef.value);
+});
+
+onBeforeUnmount(() => {
+  observer?.disconnect();
+  observer = null;
+});
 
 useSortable(listRef, {
   draggable: '.bookmark-card',
@@ -76,5 +109,14 @@ function openBreadcrumb(id: string): void {
         {{ t('emptyFolderTip', '这个文件夹里还没有书签') }}
       </div>
     </div>
+    <div ref="sentinelRef" class="bookmarks-load-sentinel" aria-hidden="true"></div>
   </div>
 </template>
+
+<style scoped>
+.bookmarks-load-sentinel {
+  width: 100%;
+  height: 1px;
+  flex-shrink: 0;
+}
+</style>
