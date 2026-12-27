@@ -119,6 +119,10 @@
         "message": "Good evening👋",
         "description": "晚上的问候语"
     },
+    "defaultWelcomeName": {
+        "message": "Friend",
+        "description": "Default welcome user name when none is set"
+    },
     "linkCopied": {
         "message": "Link copied to clipboard",
         "description": "Toast message when a link is successfully copied"
