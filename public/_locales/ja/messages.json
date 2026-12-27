@@ -171,6 +171,10 @@
         "message": "こんばんは👋",
         "description": "夜の挨拶"
     },
+    "defaultWelcomeName": {
+        "message": "友達",
+        "description": "ユーザー名未設定時のデフォルト歓迎呼称"
+    },
     "linkCopied": {
         "message": "リンクがクリップボードにコピーされました",
         "description": "リンクが正常にコピーされたときのトースト通知"
