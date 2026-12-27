@@ -1,4 +1,5 @@
 import { sendMessage } from '@/shared/messaging';
+import { appendSidePanelView } from '@/shared/url-safety';
 
 const NAV_BAR_ID = 'sidepanel-navigation-bar';
 
@@ -13,16 +14,6 @@ function isSidePanelTargetPage(): boolean {
   if (path.endsWith('/sidepanel/index.html') || path.endsWith('/sidepanel.html')) return false;
   if (path.endsWith('/newtab/index.html')) return false;
   return true;
-}
-
-function appendSidePanelParam(url: string): string {
-  try {
-    const parsed = new URL(url, window.location.href);
-    parsed.searchParams.set('sidepanel_view', 'true');
-    return parsed.toString();
-  } catch {
-    return url;
-  }
 }
 
 function injectStyles(): HTMLStyleElement {
@@ -123,7 +114,7 @@ function createNavBar(): HTMLElement {
     void sendMessage({ action: 'navigateForward' });
   });
   refreshButton.addEventListener('click', () => {
-    window.location.href = appendSidePanelParam(window.location.href);
+    window.location.href = appendSidePanelView(window.location.href);
   });
   openButton.addEventListener('click', () => {
     // content script 中 chrome.tabs 不可用，直接用 window.open
@@ -211,9 +202,9 @@ function handleLinkClicks(): void {
         return;
       }
       if (!/^https?:$/.test(url.protocol)) return;
-      url.searchParams.set('sidepanel_view', 'true');
-      link.href = url.toString();
-      void sendMessage({ action: 'updateSidePanelHistory', url: url.toString(), source: 'in_page_navigation' });
+      const nextUrl = appendSidePanelView(url.toString());
+      link.href = nextUrl;
+      void sendMessage({ action: 'updateSidePanelHistory', url: nextUrl, source: 'in_page_navigation' });
     },
     true,
   );
