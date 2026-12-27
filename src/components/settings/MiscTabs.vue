@@ -10,7 +10,6 @@ import { useSettingsStore } from '@/stores/settings';
 import { useUiStore } from '@/stores/ui';
 
 const props = defineProps<{ activeTab: string }>();
-void props;
 
 const settingsStore = useSettingsStore();
 const quickLinks = useQuickLinksStore();
@@ -69,22 +68,38 @@ async function setSidepanelOpenInSidepanel(enabled: boolean): Promise<void> {
 
 async function onWheelSwitchingChange(enabled: boolean): Promise<void> {
   await settingsStore.update('enableWheelSwitching', enabled);
-  document.dispatchEvent(new CustomEvent('wheelSwitchingChanged', { detail: { enabled } }));
 }
 
-async function openBookmarkCleanup(): Promise<void> {
+async function openInstalledCleanup(): Promise<boolean> {
   try {
     if (typeof chrome !== 'undefined' && chrome.management?.get) {
       await chrome.management.get(CLEANUP_EXTENSION.ID);
+      const url = `chrome-extension://${CLEANUP_EXTENSION.ID}/index.html`;
       if (chrome.tabs?.create) {
-        await chrome.tabs.create({ url: `chrome-extension://${CLEANUP_EXTENSION.ID}/index.html` });
+        await chrome.tabs.create({ url });
       } else {
-        window.open(`chrome-extension://${CLEANUP_EXTENSION.ID}/index.html`, '_blank');
+        window.open(url, '_blank');
       }
+      return true;
+    }
+  } catch {
+    // extension not installed
+  }
+  return false;
+}
+
+async function openBookmarkCleanup(): Promise<void> {
+  // management 为可选权限：点击时按需申请，避免安装期"管理应用和扩展"警告。
+  // 必须在用户手势内（首个 await 之前）调用 permissions.request。
+  try {
+    if (typeof chrome !== 'undefined' && chrome.permissions?.request) {
+      const granted = await chrome.permissions.request({ permissions: ['management'] });
+      if (granted && (await openInstalledCleanup())) return;
+    } else if (await openInstalledCleanup()) {
       return;
     }
   } catch {
-    // extension not installed, prompt to install
+    // fall through to store prompt
   }
   ui.askConfirm(
     t('bookmarkCleanupSettingsTitle', '书签清理与统计'),
@@ -92,6 +107,7 @@ async function openBookmarkCleanup(): Promise<void> {
     () => {
       window.open(CLEANUP_EXTENSION.STORE_URL, '_blank', 'noopener');
     },
+    t('goToStoreInstall', '前往安装'),
   );
 }
 
