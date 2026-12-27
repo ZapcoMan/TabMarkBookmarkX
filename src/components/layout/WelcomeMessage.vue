@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { t } from '@/shared/i18n';
 import { useSettingsStore } from '@/stores/settings';
 import {
-  DEFAULT_WELCOME_USER_NAME,
   MAX_WELCOME_USER_NAME_LENGTH,
   resolveWelcomeMessage,
   resolveWelcomeUserName,
@@ -24,6 +23,8 @@ const greeting = computed(() => {
   return t('eveningGreeting', 'Good evening');
 });
 
+const defaultUserName = computed(() => t('defaultWelcomeName', 'Friend'));
+
 const userName = computed(() => {
   let legacyUserName: string | null = null;
   try {
@@ -31,7 +32,7 @@ const userName = computed(() => {
   } catch {
     legacyUserName = null;
   }
-  return resolveWelcomeUserName(settingsStore.settings.welcomeUserName, legacyUserName);
+  return resolveWelcomeUserName(settingsStore.settings.welcomeUserName, legacyUserName, defaultUserName.value);
 });
 
 const customEnabled = computed(() => settingsStore.settings.enableCustomWelcomeMessage === true);
@@ -49,7 +50,7 @@ function editName(): void {
   if (customEnabled.value) return;
   const input = window.prompt(t('namePrompt', '请输入你的名字'), userName.value);
   if (input === null) return;
-  const next = input.trim().slice(0, MAX_WELCOME_USER_NAME_LENGTH) || DEFAULT_WELCOME_USER_NAME;
+  const next = input.trim().slice(0, MAX_WELCOME_USER_NAME_LENGTH) || defaultUserName.value;
   try {
     localStorage.setItem('userName', next);
   } catch {
