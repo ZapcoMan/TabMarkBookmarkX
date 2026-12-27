@@ -42,7 +42,7 @@ function isAllowedWallpaperUrl(value: string): boolean {
 }
 
 // 构建 CSS url() 时转义反斜杠与双引号，防止逃逸出 url("...") 注入任意 CSS。
-function toCssUrl(value: string): string | null {
+export function toCssUrl(value: string): string | null {
   if (!isAllowedWallpaperUrl(value)) return null;
   const escaped = value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
   return `url("${escaped}")`;
