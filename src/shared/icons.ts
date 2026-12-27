@@ -31,19 +31,3 @@ export const ICONS: Record<string, string> = {
   keep: `<svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="currentColor"><path d="M640-760v280l68 68q6 6 9 13.5t3 15.5v23q0 17-11.5 28.5T680-320H520v234q0 17-11.5 28.5T480-46q-17 0-28.5-11.5T440-86v-234H280q-17 0-28.5-11.5T240-360v-23q0-8 3-15.5t9-13.5l68-68v-280q-17 0-28.5-11.5T280-800q0-17 11.5-28.5T320-840h320q17 0 28.5 11.5T680-800q0 17-11.5 28.5T640-760Z"/></svg>`,
   keep_off: `<svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="currentColor"><path d="M560-760H400v87L290-783q-5-5-7.5-11t-2.5-12q0-13 9-23.5t24-10.5h327q17 0 28.5 11.5T680-800q0 16-14.5 22.5T640-760v240q0 17-11.5 28.5T600-480q-17 0-28.5-11.5T560-520v-240ZM440-80v-240H296q-25 0-40-17.5T241-377q0-11 4.5-22t14.5-21l60-60v-46L84-764q-11-11-11.5-27.5T84-820q11-11 28-11t28 11l679 679q12 12 11.5 28.5T818-84q-12 11-28 11.5T762-84L526-320h-6v240q0 17-11.5 28.5T480-40q-17 0-28.5-11.5T440-80Z"/></svg>`,
 };
-
-export function getIconHtml(name: string): string {
-  return ICONS[name] ? `<span class="icon-svg">${ICONS[name]}</span>` : `<span class="material-icons">${name}</span>`;
-}
-
-export function replaceIconsWithSvg(root: ParentNode = document): void {
-  root.querySelectorAll<HTMLElement>('.material-icons').forEach((icon) => {
-    const iconName = icon.textContent?.trim() ?? '';
-    if (ICONS[iconName] && icon.parentNode) {
-      const wrapper = document.createElement('span');
-      wrapper.className = 'icon-svg';
-      wrapper.innerHTML = ICONS[iconName];
-      icon.parentNode.replaceChild(wrapper, icon);
-    }
-  });
-}
