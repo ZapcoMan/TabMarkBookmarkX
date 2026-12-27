@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue';
 import { t } from '@/shared/i18n';
 import { useUiStore } from '@/stores/ui';
-import { copyText, downloadDataUrl, generateQrDataUrl } from '@/utils/qr';
+import { copyImage, copyText, downloadDataUrl, generateQrDataUrl } from '@/utils/qr';
 
 const ui = useUiStore();
 const dataUrl = ref('');
@@ -24,8 +24,14 @@ watch(
 
 async function copyQr(): Promise<void> {
   if (!dataUrl.value) return;
-  const ok = await copyText(dataUrl.value);
-  ui.showToast(t(ok ? 'qrCopied' : 'copyLinkFailed', ok ? '二维码已复制' : '复制失败'));
+  // 优先以图片形式复制二维码；不支持图片剪贴板时回退为复制对应链接
+  const ok = await copyImage(dataUrl.value);
+  if (ok) {
+    ui.showToast(t('qrCopied', '二维码已复制'));
+    return;
+  }
+  const linkOk = await copyText(ui.qrDialog.url);
+  ui.showToast(t(linkOk ? 'qrLinkCopied' : 'copyLinkFailed', linkOk ? '已复制二维码链接' : '复制失败'));
 }
 
 function downloadQr(): void {
