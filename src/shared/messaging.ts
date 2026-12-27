@@ -62,6 +62,8 @@ export function onMessage(
           );
         return true;
       }
+      // 同步结果也需调用 sendResponse，否则调用方收不到响应
+      sendResponse(result);
       return false;
     } catch (error) {
       sendResponse({ success: false, error: error instanceof Error ? error.message : String(error) });
