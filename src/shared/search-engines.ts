@@ -6,8 +6,8 @@ export const ALL_ENGINES: SearchEngine[] = [
   { name: 'bing', labelKey: 'bingLabel', label: 'Bing', url: 'https://www.bing.com/search?q=', icon: '/images/bing-logo.png', category: 'search' },
   { name: 'baidu', labelKey: 'baiduLabel', label: '百度', url: 'https://www.baidu.com/s?wd=', icon: '/images/baidu-logo.svg', category: 'search', aliases: ['百度'] },
   { name: 'kimi', labelKey: 'kimiLabel', label: 'Kimi', url: 'https://kimi.moonshot.cn/?q=', icon: '/images/kimi-logo.svg', category: 'ai', aliases: ['Kimi'] },
-  { name: 'doubao', labelKey: 'doubaoLabel', label: '豆包', url: 'https://www.doubao.com/?q=', icon: '/images/doubao-logo.png', category: 'ai', aliases: ['豆包'] },
-  { name: 'chatgpt', labelKey: 'chatgptLabel', label: 'ChatGPT', url: 'https://chat.openai.com/?q=', icon: '/images/chatgpt-logo.svg', category: 'ai', aliases: ['ChatGPT'] },
+  { name: 'doubao', labelKey: 'doubaoLabel', label: '豆包', url: 'https://www.doubao.com/chat/?q=', icon: '/images/doubao-logo.png', category: 'ai', aliases: ['豆包'] },
+  { name: 'chatgpt', labelKey: 'chatgptLabel', label: 'ChatGPT', url: 'https://chatgpt.com/?q=', icon: '/images/chatgpt-logo.svg', category: 'ai', aliases: ['ChatGPT'] },
   { name: 'felo', labelKey: 'feloLabel', label: 'Felo', url: 'https://felo.ai/search?q=', icon: '/images/felo-logo.svg', category: 'ai', aliases: ['Felo'] },
   { name: 'metaso', labelKey: 'metasoLabel', label: '秘塔', url: 'https://metaso.cn/?q=', icon: '/images/metaso-logo.png', category: 'ai', aliases: ['Metaso'] },
   { name: 'perplexity', labelKey: 'perplexityLabel', label: 'Perplexity', url: 'https://www.perplexity.ai/?q=', icon: '/images/perplexity-logo.svg', category: 'ai', aliases: ['Perplexity'] },
@@ -26,7 +26,7 @@ export const ALL_ENGINES: SearchEngine[] = [
 ];
 
 export const ENGINE_CATEGORIES: Record<EngineCategory, string[]> = {
-  ai: ['kimi', 'doubao', 'chatgpt', 'perplexity', 'claude', 'felo', 'metaso', 'semanticscholar', 'deepseek', 'grok'],
+  ai: ['kimi', 'doubao', 'chatgpt', 'perplexity', 'felo', 'metaso', 'semanticscholar', 'deepseek', 'grok'],
   search: ['google', 'bing', 'baidu', 'duckduckgo', 'yahoo', 'yandex'],
   social: ['xiaohongshu', 'jike', 'zhihu', 'douban', 'bilibili', 'github'],
 };
@@ -37,9 +37,21 @@ export function getSearchUrl(engine: SearchEngine, query: string): string {
   return engine.url + encoded;
 }
 
+export function isSafeEngineTemplate(url: string): boolean {
+  if (typeof url !== 'string' || !url.includes('%s')) return false;
+  try {
+    const protocol = new URL(url.replace(/%s/g, 'query')).protocol.toLowerCase();
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export function loadCustomEngines(): CustomEngine[] {
   const engines = readLocalStorage<CustomEngine[]>('customSearchEngines', []);
-  return Array.isArray(engines) ? engines.filter((e) => e && typeof e.url === 'string') : [];
+  return Array.isArray(engines)
+    ? engines.filter((e) => e && typeof e.url === 'string' && isSafeEngineTemplate(e.url))
+    : [];
 }
 
 export function saveCustomEngines(engines: CustomEngine[]): void {
