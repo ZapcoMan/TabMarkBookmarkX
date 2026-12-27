@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import IconSvg from '@/components/common/IconSvg.vue';
+import { t } from '@/shared/i18n';
 import { useBookmarksStore } from '@/stores/bookmarks';
 import { useSettingsStore } from '@/stores/settings';
 import { useThemeStore } from '@/stores/theme';
@@ -35,12 +36,12 @@ function openFolder(): void {
     :data-parent-id="folder.parentId"
     :data-index="index"
     :style="cardStyle"
-    :title="folder.title"
+    :title="folder.title || t('unnamedFolder', '未命名文件夹')"
     @click="openFolder"
   >
     <span class="material-icons mr-2"><IconSvg name="folder" /></span>
     <div class="card-content">
-      <div class="card-title">{{ folder.title || '未命名文件夹' }}</div>
+      <div class="card-title">{{ folder.title || t('unnamedFolder', '未命名文件夹') }}</div>
     </div>
   </div>
 </template>
