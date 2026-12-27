@@ -31,6 +31,8 @@ import { useFeatureTips } from '@/composables/useFeatureTips';
 import { useGestureNavigation } from '@/composables/useGestureNavigation';
 import { useOpenUrl } from '@/composables/useOpenUrl';
 import { copyText } from '@/utils/qr';
+import { collectBookmarkUrls, findNodeById } from '@/utils/bookmarks';
+import { filterSafeUrls } from '@/shared/url-safety';
 
 const props = withDefaults(defineProps<{ sidepanel?: boolean }>(), { sidepanel: false });
 
@@ -165,9 +167,22 @@ function buildFolderMenu(folder: { id: string; title: string }): void {
       label: t('openAllBookmarks', '打开全部书签'),
       icon: 'open_in_new',
       action: () => {
-        void bookmarks.openAllBookmarks(folder.id).then((count) => {
-          if (count === 0) ui.showToast(t('noBookmarksInFolder', '该文件夹内没有可打开的书签'));
-        });
+        const node = findNodeById(bookmarks.tree, folder.id);
+        const count = node ? filterSafeUrls(collectBookmarkUrls(node)).length : 0;
+        if (count === 0) {
+          ui.showToast(t('noBookmarksInFolder', '该文件夹内没有可打开的书签'));
+          return;
+        }
+        ui.askConfirm(
+          t('openAllBookmarks', '打开全部书签'),
+          t('openAllBookmarksConfirm', `即将打开 ${count} 个标签页，是否继续？`),
+          () => {
+            void bookmarks.openAllBookmarks(folder.id).then((opened) => {
+              if (opened === 0) ui.showToast(t('noBookmarksInFolder', '该文件夹内没有可打开的书签'));
+            });
+          },
+          t('openAllBookmarksConfirmButton', '打开'),
+        );
       },
     },
     {
