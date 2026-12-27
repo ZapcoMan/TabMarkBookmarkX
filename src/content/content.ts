@@ -3,6 +3,7 @@ import { sendMessage } from '@/shared/messaging';
 import { getSync, getLocal, setLocal } from '@/shared/storage';
 import type { BookmarkNode, MessageRequest } from '@/shared/types';
 import { getSearchUrl, loadCustomEngines, ALL_ENGINES } from '@/shared/search-engines';
+import { filterSafeUrls, isSafeNavigationUrl } from '@/shared/url-safety';
 
 interface FloatingSearchItem {
   name: string;
@@ -51,17 +52,22 @@ function getSearchQuery(): string {
 }
 
 const SITE_INPUT_CONFIGS = [
-  { host: 'kimi.moonshot.cn', input: '[role="textbox"]', button: 'div[class="send-button"]' },
-  { host: 'chatgpt.com', input: 'textarea[data-id="root"]', button: 'button[data-testid="send_button"]' },
-  { host: 'www.doubao.com', input: 'textarea[data-testid="chat_input_input"]', button: 'button#flow-end-msg-send' },
-  { host: 'chat.deepseek.com', input: 'textarea#chat-input', button: 'div.f6d670[role="button"]' },
-  { host: 'grok.com', input: 'textarea.grok-chat-input', button: 'button.grok-send-button' },
+  { host: 'kimi.moonshot.cn', input: '[role="textbox"]' },
+  { host: 'chatgpt.com', input: 'textarea[data-id="root"]' },
+  { host: 'www.doubao.com', input: 'textarea[data-testid="chat_input_input"]' },
+  { host: 'chat.deepseek.com', input: 'textarea#chat-input' },
+  { host: 'grok.com', input: 'textarea.grok-chat-input' },
 ];
+
+function hostMatches(hostname: string, host: string): boolean {
+  return hostname === host || hostname.endsWith(`.${host}`);
+}
 
 function autoFillAiSite(): void {
   const query = getSearchQuery();
   if (!query) return;
-  const config = SITE_INPUT_CONFIGS.find((item) => window.location.hostname.includes(item.host));
+  // 精确/子域匹配，避免 kimi.moonshot.cn.evil.com 一类子串绕过
+  const config = SITE_INPUT_CONFIGS.find((item) => hostMatches(window.location.hostname, item.host));
   if (!config) return;
   let attempts = 0;
   const timer = window.setInterval(() => {
@@ -78,8 +84,7 @@ function autoFillAiSite(): void {
       input.textContent = query;
       input.dispatchEvent(new InputEvent('input', { bubbles: true, data: query }));
     }
-    const button = document.querySelector<HTMLElement>(config.button);
-    if (button) button.click();
+    // 仅填充输入框，不自动点击发送，避免 URL 中的 q 参数被直接提交（提示注入面）
     window.clearInterval(timer);
   }, 1000);
 }
@@ -91,7 +96,7 @@ function initContentScript(): void {
   extensionContainer.id = 'tabmarkbookmarkx-extension-root';
   extensionContainer.style.setProperty('all', 'initial');
   document.documentElement.appendChild(extensionContainer);
-  const shadow = extensionContainer.attachShadow({ mode: 'open' });
+  const shadow = extensionContainer.attachShadow({ mode: 'closed' });
 
   const style = document.createElement('style');
   style.textContent = `
@@ -151,21 +156,30 @@ function initContentScript(): void {
 
   const tooltip = document.createElement('div');
   tooltip.className = 'floating-tooltip';
-  tooltip.innerHTML = `
-    <div class="tooltip-row">
-      <div class="tooltip-action">${t('floatingBallClickTip', '点击悬浮球')}</div>
-      <div class="tooltip-desc">${t('floatingBallClickDesc', '展开快捷搜索和书签列表')}</div>
-    </div>
-    <div class="tooltip-row">
-      <div class="tooltip-action">${t('floatingBallAltClickTip', 'Alt + 点击')}</div>
-      <div class="tooltip-desc">${t('floatingBallAltClickDesc', '打开浏览器侧边栏')}</div>
-    </div>
-    <div class="tooltip-row">
-      <div class="tooltip-action">${t('floatingBallShortcutTip', '快捷键')}</div>
-      <div class="tooltip-desc">${t('floatingBallShortcutDesc', 'Alt/Cmd + B')}</div>
-    </div>
-    <button type="button" class="tooltip-close" title="${t('doNotShowAgain', '不再提示')}">&#10005;</button>
-  `;
+  // 用 textContent 构建，避免 innerHTML 插值 i18n 文案的注入隐患
+  const tooltipRows: Array<[string, string]> = [
+    [t('floatingBallClickTip', '点击悬浮球'), t('floatingBallClickDesc', '展开快捷搜索和书签列表')],
+    [t('floatingBallAltClickTip', 'Alt + 点击'), t('floatingBallAltClickDesc', '打开浏览器侧边栏')],
+    [t('floatingBallShortcutTip', '快捷键'), t('floatingBallShortcutDesc', 'Alt/Cmd + B')],
+  ];
+  for (const [action, desc] of tooltipRows) {
+    const row = document.createElement('div');
+    row.className = 'tooltip-row';
+    const actionEl = document.createElement('div');
+    actionEl.className = 'tooltip-action';
+    actionEl.textContent = action;
+    const descEl = document.createElement('div');
+    descEl.className = 'tooltip-desc';
+    descEl.textContent = desc;
+    row.append(actionEl, descEl);
+    tooltip.appendChild(row);
+  }
+  const tooltipClose = document.createElement('button');
+  tooltipClose.type = 'button';
+  tooltipClose.className = 'tooltip-close';
+  tooltipClose.title = t('doNotShowAgain', '不再提示');
+  tooltipClose.textContent = '\u2715';
+  tooltip.appendChild(tooltipClose);
 
   const floatingButton = document.createElement('div');
   floatingButton.id = 'floating-button';
@@ -192,6 +206,8 @@ function initContentScript(): void {
 
   let cachedSelectedText = '';
   let isFloatingBallEnabled = true;
+  // 选中引擎来自扩展存储（chrome.storage.local），而非宿主页面 localStorage
+  let selectedEngineName = 'google';
 
   function getSelectedText(): string {
     const selection = window.getSelection();
@@ -207,11 +223,7 @@ function initContentScript(): void {
   }
 
   function currentEngineName(): string {
-    try {
-      return localStorage.getItem('selectedSearchEngine') || 'google';
-    } catch {
-      return 'google';
-    }
+    return selectedEngineName;
   }
 
   function renderEngineList(): void {
@@ -246,11 +258,8 @@ function initContentScript(): void {
     const query = getSearchText().trim();
     const url = `${engine.url}${encodeURIComponent(query)}`;
     window.open(url, '_blank', 'noopener');
-    try {
-      localStorage.setItem('selectedSearchEngine', engine.name);
-    } catch {
-      // ignore
-    }
+    selectedEngineName = engine.name;
+    void setLocal({ selectedSearchEngine: engine.name });
     engineList.querySelectorAll('li').forEach((li) => {
       li.classList.toggle('selected', (li as HTMLElement).dataset.engine === engine.name);
     });
@@ -261,6 +270,7 @@ function initContentScript(): void {
     const walk = (list: BookmarkNode[]): void => {
       for (const node of list) {
         if (node.url) {
+          if (!isSafeNavigationUrl(node.url)) continue;
           const li = document.createElement('li');
           li.className = 'bookmark-item';
           const a = document.createElement('a');
@@ -357,6 +367,13 @@ function initContentScript(): void {
     if (areaName === 'sync' && changes.enableFloatingBall) {
       updateFloatingBallVisibility(changes.enableFloatingBall.newValue !== false);
     }
+    if (areaName === 'local' && changes.selectedSearchEngine) {
+      const next = changes.selectedSearchEngine.newValue;
+      if (typeof next === 'string' && next) {
+        selectedEngineName = next;
+        renderEngineList();
+      }
+    }
   });
 
   document.addEventListener('keydown', (event) => {
@@ -366,7 +383,8 @@ function initContentScript(): void {
     if (event.key === 'Enter') {
       event.preventDefault();
       const engines = [...ALL_ENGINES, ...loadCustomEngines()].slice(0, 8);
-      const urls = engines.map((engine) => getSearchUrl(engine, selected));
+      const urls = filterSafeUrls(engines.map((engine) => getSearchUrl(engine, selected)));
+      if (urls.length === 0) return;
       void sendMessage({ action: 'openMultipleTabsAndGroup', urls, groupName: selected.slice(0, 40) });
       return;
     }
@@ -382,6 +400,7 @@ function initContentScript(): void {
   void (async () => {
     const enabled = await getSync('enableFloatingBall');
     const hideTooltip = await getLocal<boolean>('hideFloatingTooltip', false);
+    selectedEngineName = (await getLocal<string>('selectedSearchEngine', 'google')) || 'google';
     if (hideTooltip) tooltip.classList.add('hidden');
     updateFloatingBallVisibility(enabled !== false);
     renderEngineList();
