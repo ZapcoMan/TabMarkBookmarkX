@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { filterSafeUrls, isEmbeddableUrl, isSafeNavigationUrl } from '@/shared/url-safety';
+import {
+  appendSidePanelView,
+  filterSafeUrls,
+  isEmbeddableUrl,
+  isSafeNavigationUrl,
+} from '@/shared/url-safety';
 
 describe('url-safety', () => {
   it('allows navigable protocols', () => {
@@ -44,5 +49,16 @@ describe('url-safety', () => {
   it('filterSafeUrls keeps order and drops unsafe', () => {
     const input = ['https://a.com', 'javascript:alert(1)', 'http://b.com', 'data:text/html,x'];
     expect(filterSafeUrls(input)).toEqual(['https://a.com', 'http://b.com']);
+  });
+
+  it('appendSidePanelView appends the view flag idempotently for embeddable urls only', () => {
+    expect(appendSidePanelView('https://example.com/a')).toBe('https://example.com/a?sidepanel_view=true');
+    expect(appendSidePanelView('https://example.com/a?x=1')).toBe('https://example.com/a?x=1&sidepanel_view=true');
+    expect(appendSidePanelView('https://example.com/a?sidepanel_view=true')).toBe(
+      'https://example.com/a?sidepanel_view=true',
+    );
+    expect(appendSidePanelView('chrome://history')).toBe('chrome://history');
+    expect(appendSidePanelView('javascript:alert(1)')).toBe('javascript:alert(1)');
+    expect(appendSidePanelView('not a url')).toBe('not a url');
   });
 });
