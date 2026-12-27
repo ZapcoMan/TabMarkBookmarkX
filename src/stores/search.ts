@@ -10,6 +10,7 @@ import {
   setDefaultEngine,
 } from '@/shared/search-engines';
 import type { CustomEngine, SearchEngine } from '@/shared/types';
+import { setLocal } from '@/shared/storage';
 
 export const useSearchStore = defineStore('search', () => {
   const selectedEngine = ref<SearchEngine>(ALL_ENGINES[0]);
@@ -23,12 +24,15 @@ export const useSearchStore = defineStore('search', () => {
     customEngines.value = loadCustomEngines();
     enabledEngines.value = loadEnabledEngines();
     selectedEngine.value = getDefaultEngine();
+    void setLocal({ selectedSearchEngine: selectedEngine.value.name });
     initialized.value = true;
   }
 
   function setDefault(engine: SearchEngine): void {
     selectedEngine.value = engine;
     setDefaultEngine(engine.name);
+    // 同步到 chrome.storage.local，供悬浮球 content script 读取（宿主 localStorage 不可跨上下文访问）
+    void setLocal({ selectedSearchEngine: engine.name });
   }
 
   function toggleEngine(engine: SearchEngine, enabled: boolean): void {
