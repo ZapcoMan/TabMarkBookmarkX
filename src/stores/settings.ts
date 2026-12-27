@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { reactive, ref } from 'vue';
 import { SYNC_DEFAULTS } from '@/shared/constants';
+import { sanitizeSyncSettings } from '@/shared/settings-validation';
 import { getSyncAll, setSync } from '@/shared/storage';
 import type { SyncSettings } from '@/shared/types';
 
@@ -46,23 +47,29 @@ export const useSettingsStore = defineStore('settings', () => {
 
   async function load(): Promise<void> {
     const all = await getSyncAll();
-    Object.assign(settings, all);
+    // 存储中的脏数据（类型不符/超出范围）直接丢弃或裁剪，避免穿透到界面
+    const sanitized = sanitizeSyncSettings(all as unknown as Record<string, unknown>);
+    Object.assign(settings, sanitized);
     loaded.value = true;
   }
 
   async function update<K extends keyof SyncSettings>(key: K, value: SyncSettings[K]): Promise<void> {
-    settings[key] = value;
+    const sanitized = sanitizeSyncSettings({ [key]: value } as Record<string, unknown>);
+    if (!(key in sanitized)) return;
+    const next = sanitized[key] as SyncSettings[K];
+    settings[key] = next;
     if (SLIDER_KEYS.has(key)) {
-      pendingPatch = { ...pendingPatch, [key]: value };
+      pendingPatch = { ...pendingPatch, [key]: next };
       scheduleFlush();
       return;
     }
-    await setSync({ [key]: value } as Partial<SyncSettings>);
+    await setSync({ [key]: next } as Partial<SyncSettings>);
   }
 
   async function updateMany(patch: Partial<SyncSettings>): Promise<void> {
-    Object.assign(settings, patch);
-    await setSync(patch);
+    const sanitized = sanitizeSyncSettings(patch as Record<string, unknown>);
+    Object.assign(settings, sanitized);
+    await setSync(sanitized);
   }
 
   return { settings, loaded, load, update, updateMany };
