@@ -48,3 +48,19 @@ export function isEmbeddableUrl(url: string): boolean {
 export function filterSafeUrls(urls: string[]): string[] {
   return urls.filter((url) => isSafeNavigationUrl(url));
 }
+
+/**
+ * 为可嵌入的 http/https 页面追加 sidepanel_view=true 标记（幂等）。
+ * 非 http/https 或不合法 URL 原样返回，供 useOpenUrl / background / content 三处共用。
+ */
+export function appendSidePanelView(url: string): string {
+  if (!isEmbeddableUrl(url)) return url;
+  try {
+    const parsed = new URL(url);
+    if (parsed.searchParams.get('sidepanel_view') === 'true') return url;
+    parsed.searchParams.set('sidepanel_view', 'true');
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
