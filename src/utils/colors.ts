@@ -68,45 +68,95 @@ export function getCardGradientStyle(colors: ColorPair, isDark: boolean): Record
   };
 }
 
+interface ColorCacheEntry {
+  pair: ColorPair;
+  ts: number;
+}
+
 interface ColorCacheShape {
-  colors: Record<string, { pair: ColorPair; ts: number }>;
+  colors: Record<string, ColorCacheEntry>;
 }
 
 const CACHE_KEY = 'bookmark-colors-v2';
 const CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
+const MAX_CACHE_ENTRIES = 1500;
+const FLUSH_DELAY = 200;
 
-export function getCachedColors(bookmarkId: string): ColorPair | null {
+// 整张颜色缓存只解析一次并常驻内存，写入经 debounce 合并后批量落盘，
+// 避免每张卡片都全量读写一次 JSON
+let cache: ColorCacheShape | null = null;
+let flushTimer: ReturnType<typeof setTimeout> | undefined;
+
+function hasLocalStorage(): boolean {
   try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as ColorCacheShape;
-    const entry = parsed.colors?.[bookmarkId];
-    if (!entry || Date.now() - entry.ts > CACHE_TTL) return null;
-    return entry.pair;
+    return typeof localStorage !== 'undefined';
   } catch {
-    return null;
+    return false;
   }
 }
 
-export function setCachedColors(bookmarkId: string, pair: ColorPair): void {
+function loadCache(): ColorCacheShape {
+  if (cache) return cache;
+  cache = { colors: {} };
+  if (!hasLocalStorage()) return cache;
   try {
     const raw = localStorage.getItem(CACHE_KEY);
-    let parsed: ColorCacheShape = { colors: {} };
     if (raw) {
-      try {
-        parsed = JSON.parse(raw) as ColorCacheShape;
-        if (!parsed.colors) parsed.colors = {};
-      } catch {
-        parsed = { colors: {} };
+      const parsed = JSON.parse(raw) as Partial<ColorCacheShape> | null;
+      if (parsed && typeof parsed === 'object' && parsed.colors && typeof parsed.colors === 'object') {
+        cache = { colors: parsed.colors };
       }
     }
-    const keys = Object.keys(parsed.colors);
-    if (keys.length > 1500) {
-      for (const key of keys.slice(0, 300)) delete parsed.colors[key];
-    }
-    parsed.colors[bookmarkId] = { pair, ts: Date.now() };
-    localStorage.setItem(CACHE_KEY, JSON.stringify(parsed));
+  } catch {
+    cache = { colors: {} };
+  }
+  return cache;
+}
+
+function flushCache(): void {
+  if (flushTimer !== undefined) {
+    clearTimeout(flushTimer);
+    flushTimer = undefined;
+  }
+  if (!cache || !hasLocalStorage()) return;
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
   } catch {
     // ignore quota errors
   }
+}
+
+function scheduleFlush(): void {
+  if (!hasLocalStorage()) return;
+  if (flushTimer !== undefined) clearTimeout(flushTimer);
+  flushTimer = setTimeout(flushCache, FLUSH_DELAY);
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', flushCache);
+}
+
+export function getCachedColors(bookmarkId: string): ColorPair | null {
+  const store = loadCache();
+  const entry = store.colors[bookmarkId];
+  if (!entry || Date.now() - entry.ts > CACHE_TTL) return null;
+  return entry.pair;
+}
+
+export function setCachedColors(bookmarkId: string, pair: ColorPair): void {
+  const store = loadCache();
+  const existing = Object.keys(store.colors);
+  if (!(bookmarkId in store.colors) && existing.length >= MAX_CACHE_ENTRIES) {
+    // 超限时淘汰最早写入的条目
+    for (const key of existing.slice(0, existing.length - MAX_CACHE_ENTRIES + 1)) {
+      delete store.colors[key];
+    }
+  }
+  store.colors[bookmarkId] = { pair, ts: Date.now() };
+  scheduleFlush();
+}
+
+/** 立即将内存中的颜色缓存落盘（页面隐藏/卸载前调用） */
+export function flushCachedColors(): void {
+  flushCache();
 }
