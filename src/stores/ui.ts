@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, reactive, ref } from 'vue';
 import type { BookmarkNode } from '@/shared/types';
+import { isEmbeddableUrl } from '@/shared/url-safety';
 
 export interface ContextMenuItem {
   label: string;
@@ -21,6 +22,7 @@ export interface ConfirmDialogState {
   visible: boolean;
   title: string;
   message: string;
+  confirmLabel: string;
   onConfirm: (() => void | Promise<void>) | null;
 }
 
@@ -63,6 +65,7 @@ export const useUiStore = defineStore('ui', () => {
     visible: false,
     title: '',
     message: '',
+    confirmLabel: '',
     onConfirm: null,
   });
   const qrDialog = reactive<QrDialogState>({ visible: false, url: '', title: '' });
@@ -104,9 +107,15 @@ export const useUiStore = defineStore('ui', () => {
     contextMenu.visible = false;
   }
 
-  function askConfirm(title: string, message: string, onConfirm: () => void | Promise<void>): void {
+  function askConfirm(
+    title: string,
+    message: string,
+    onConfirm: () => void | Promise<void>,
+    confirmLabel = '',
+  ): void {
     confirmDialog.title = title;
     confirmDialog.message = message;
+    confirmDialog.confirmLabel = confirmLabel;
     confirmDialog.onConfirm = onConfirm;
     confirmDialog.visible = true;
   }
@@ -114,6 +123,7 @@ export const useUiStore = defineStore('ui', () => {
   function closeConfirm(): void {
     confirmDialog.visible = false;
     confirmDialog.onConfirm = null;
+    confirmDialog.confirmLabel = '';
   }
 
   function openQr(url: string, title: string): void {
@@ -163,7 +173,7 @@ export const useUiStore = defineStore('ui', () => {
   }
 
   function openSideFrame(url: string): void {
-    sideFrameUrl.value = url;
+    sideFrameUrl.value = isEmbeddableUrl(url) ? url : '';
   }
 
   function closeSideFrame(): void {
