@@ -119,6 +119,10 @@
         "message": "Buenas noches👋",
         "description": "Saludo de la noche"
     },
+    "defaultWelcomeName": {
+        "message": "Amigo",
+        "description": "Nombre de bienvenida predeterminado cuando no hay ninguno"
+    },
     "linkCopied": {
         "message": "Enlace copiado al portapapeles",
         "description": "Mensaje de notificación cuando un enlace se copia con éxito"
