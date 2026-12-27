@@ -1,4 +1,4 @@
-export const DEFAULT_WELCOME_USER_NAME = 'Sowhale';
+export const DEFAULT_WELCOME_USER_NAME = 'Friend';
 export const MAX_WELCOME_USER_NAME_LENGTH = 24;
 export const MAX_WELCOME_MESSAGE_LENGTH = 80;
 
@@ -25,12 +25,13 @@ export function formatWelcomeTemplate(template: string, variables: WelcomeTempla
 export function resolveWelcomeUserName(
   customUserName?: string | null,
   legacyUserName?: string | null,
+  defaultName: string = DEFAULT_WELCOME_USER_NAME,
 ): string {
   const trimmedCustom = (customUserName ?? '').trim();
   if (trimmedCustom) return trimmedCustom.slice(0, MAX_WELCOME_USER_NAME_LENGTH);
   const trimmedLegacy = (legacyUserName ?? '').trim();
   if (trimmedLegacy) return trimmedLegacy.slice(0, MAX_WELCOME_USER_NAME_LENGTH);
-  return DEFAULT_WELCOME_USER_NAME;
+  return defaultName;
 }
 
 export function resolveWelcomeMessage(options: WelcomeMessageOptions): string {
