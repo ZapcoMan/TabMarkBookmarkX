@@ -14,15 +14,8 @@ const hasSubfolders = computed(() => (props.node.children ?? []).some((child) =>
 const childFolders = computed(() => (props.node.children ?? []).filter((child) => !child.url));
 const expanded = ref(false);
 
-const isAncestorOfCurrent = computed(() => {
-  if (props.node.id === bookmarks.currentFolderId) return true;
-  return props.node.children?.some((child) => isAncestorIn(child)) ?? false;
-});
-
-function isAncestorIn(node: BookmarkNode): boolean {
-  if (node.id === bookmarks.currentFolderId) return true;
-  return node.children?.some((child) => isAncestorIn(child)) ?? false;
-}
+// 当前文件夹位于该节点自身或任一子树内时展开；复用 store 维护的祖先路径集合，O(1) 判断
+const isAncestorOfCurrent = computed(() => bookmarks.currentPathIds.has(props.node.id));
 
 const isActive = computed(() => bookmarks.currentFolderId === props.node.id);
 const displayTitle = computed(() => {
@@ -59,7 +52,7 @@ function toggleExpand(event: Event): void {
     :data-title="displayTitle"
     :data-depth="depth ?? 0"
   >
-    <div class="folder-item" :style="{ paddingLeft: `${((depth ?? 0) * 16) + 12}px` }" :title="displayTitle" @click="handleClick">
+    <div class="folder-item" :style="{ paddingLeft: `${((depth ?? 0) * 12) + 12}px` }" :title="displayTitle" @click="handleClick">
       <span class="material-icons mr-2"><IconSvg name="folder" /></span>
       <span class="folder-label">{{ displayTitle }}</span>
       <span v-if="hasSubfolders" class="material-icons ml-auto folder-toggle" role="button" aria-label="展开或收起子文件夹" @click="toggleExpand">
