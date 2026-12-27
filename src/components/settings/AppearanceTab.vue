@@ -1,26 +1,35 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import IconSvg from '@/components/common/IconSvg.vue';
-import { DEFAULT_BACKGROUND_CLASS, GRADIENT_BACKGROUNDS } from '@/shared/constants';
+import { GRADIENT_BACKGROUNDS } from '@/shared/constants';
 import { t } from '@/shared/i18n';
 import type { ThemeMode } from '@/shared/types';
-import { useSettingsStore } from '@/stores/settings';
 import { useThemeStore } from '@/stores/theme';
 import { useUiStore } from '@/stores/ui';
-import { useWallpaperStore } from '@/stores/wallpaper';
+import { useWallpaperStore, toCssUrl } from '@/stores/wallpaper';
 
 defineProps<{ active: boolean }>();
 
 const theme = useThemeStore();
 const wallpaper = useWallpaperStore();
-const settingsStore = useSettingsStore();
 const ui = useUiStore();
 
 const gradientOptions = computed(() => GRADIENT_BACKGROUNDS.map((bg) => ({ bg, active: wallpaper.useDefaultBackground && wallpaper.selectedBackground === bg })));
 
+// 缩略图背景同样走协议白名单 + 转义，避免 url('...') 插值注入
+function bgImage(url: string): Record<string, string> {
+  return { backgroundImage: toCssUrl(url) ?? 'none' };
+}
+
 function onThemeChange(event: Event): void {
   theme.setMode((event.target as HTMLSelectElement).value as ThemeMode);
 }
+
+const UPLOAD_ERROR_FALLBACKS: Record<string, string> = {
+  pleaseUploadImage: '请上传图片文件',
+  imageSizeExceeded: '图片大小不能超过 10MB',
+  uploadFailed: '壁纸上传失败，请重试',
+};
 
 async function onUpload(event: Event): Promise<void> {
   const input = event.target as HTMLInputElement;
@@ -29,7 +38,7 @@ async function onUpload(event: Event): Promise<void> {
   const errorKey = await wallpaper.uploadWallpaper(file);
   input.value = '';
   if (errorKey) {
-    ui.showToast(t(errorKey, errorKey === 'pleaseUploadImage' ? '请上传图片文件' : '图片大小不能超过 10MB'));
+    ui.showToast(t(errorKey, UPLOAD_ERROR_FALLBACKS[errorKey] ?? '壁纸上传失败，请重试'));
   } else {
     ui.showToast(t('wallpaperUploaded', '壁纸已更新'));
   }
@@ -39,9 +48,6 @@ function resetWallpaper(): void {
   wallpaper.reset();
   ui.showToast(t('wallpaperResetSuccess', '已恢复默认背景'));
 }
-
-void settingsStore;
-void DEFAULT_BACKGROUND_CLASS;
 </script>
 
 <template>
@@ -80,7 +86,7 @@ void DEFAULT_BACKGROUND_CLASS;
             :data-wallpaper-url="item.url"
             @click="wallpaper.setWallpaper(item.url)"
           >
-            <div class="bing-wallpaper-thumbnail" :style="{ backgroundImage: `url('${item.url}')` }"></div>
+            <div class="bing-wallpaper-thumbnail" :style="bgImage(item.url)"></div>
             <div class="bing-wallpaper-info">
               <div class="bing-wallpaper-title">{{ item.title }}</div>
               <div class="bing-wallpaper-date">{{ item.date }}</div>
@@ -104,7 +110,7 @@ void DEFAULT_BACKGROUND_CLASS;
           :class="{ active: wallpaper.originalWallpaper === preset.url }"
           :data-wallpaper-url="preset.url"
           :title="preset.title"
-          :style="{ backgroundImage: `url('${preset.url}')` }"
+          :style="bgImage(preset.url)"
           @click="wallpaper.setWallpaper(preset.url)"
         ></div>
         <div
@@ -113,7 +119,7 @@ void DEFAULT_BACKGROUND_CLASS;
           class="wallpaper-option"
           :class="{ active: wallpaper.originalWallpaper === userWallpaper }"
           :title="t('userWallpaper', '我的壁纸')"
-          :style="{ backgroundImage: `url('${userWallpaper}')` }"
+          :style="bgImage(userWallpaper)"
           @click="wallpaper.setWallpaper(userWallpaper)"
         ></div>
       </div>
