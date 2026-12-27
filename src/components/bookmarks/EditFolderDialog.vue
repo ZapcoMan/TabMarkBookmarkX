@@ -27,7 +27,11 @@ async function submit(): Promise<void> {
   if (!title) return;
   saving.value = true;
   try {
-    await bookmarks.renameFolder(ui.editFolder.id, title);
+    const ok = await bookmarks.renameFolder(ui.editFolder.id, title);
+    if (!ok) {
+      ui.showToast(t('saveFailed', '保存失败'));
+      return;
+    }
     const callback = ui.editFolder.onSaved;
     close();
     if (callback) callback();
