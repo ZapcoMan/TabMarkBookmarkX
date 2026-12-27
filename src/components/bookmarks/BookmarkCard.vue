@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { createFaviconUrl } from '@/shared/search-engines';
+import { isSafeNavigationUrl } from '@/shared/url-safety';
 import { useSettingsStore } from '@/stores/settings';
 import { useThemeStore } from '@/stores/theme';
 import { useOpenUrl } from '@/composables/useOpenUrl';
@@ -21,6 +22,11 @@ const faviconSrc = computed(() => {
   if (iconFailed.value || !props.bookmark.url) return '/images/placeholder-icon.svg';
   return createFaviconUrl(props.bookmark.url, 32);
 });
+
+// 仅安全协议才渲染为 href，阻断 javascript: 书签经中键/右键"在新标签页打开"绕过点击拦截
+const safeHref = computed(() =>
+  props.bookmark.url && isSafeNavigationUrl(props.bookmark.url) ? props.bookmark.url : undefined,
+);
 
 const cardStyle = computed<Record<string, string>>(() => {
   const style: Record<string, string> = {
@@ -58,7 +64,7 @@ function handleClick(event: MouseEvent): void {
 <template>
   <a
     class="bookmark-card card"
-    :href="bookmark.url"
+    :href="safeHref"
     :data-id="bookmark.id"
     :data-parent-id="bookmark.parentId"
     :data-index="index"
