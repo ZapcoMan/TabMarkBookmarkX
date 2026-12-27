@@ -6,6 +6,7 @@ import { t } from '@/shared/i18n';
 import { sendMessage } from '@/shared/messaging';
 import { createFaviconUrl, getSearchUrl } from '@/shared/search-engines';
 import type { SearchEngine } from '@/shared/types';
+import { filterSafeUrls, isSafeNavigationUrl } from '@/shared/url-safety';
 import { useSearchStore } from '@/stores/search';
 import { useSettingsStore } from '@/stores/settings';
 import { useUiStore } from '@/stores/ui';
@@ -87,6 +88,7 @@ function openSearch(engine: SearchEngine, queryText: string, forceNewTab = false
   const q = queryText.trim();
   if (!q) return;
   const url = getSearchUrl(engine, q);
+  if (!isSafeNavigationUrl(url)) return;
   const shouldNewTab = forceNewTab || settingsStore.settings.openSearchInNewTab !== false;
   if (shouldNewTab) {
     window.open(url, '_blank', 'noopener');
@@ -104,7 +106,7 @@ async function openCompareSearch(): Promise<void> {
   const q = query.value.trim();
   if (!q) return;
   const engineList = engines.value.length > 0 ? engines.value : searchStore.allEngines.slice(0, 8);
-  const urls = engineList.map((engine) => getSearchUrl(engine, q));
+  const urls = filterSafeUrls(engineList.map((engine) => getSearchUrl(engine, q)));
   if (urls.length === 0) return;
   const response = await sendMessage<{ success?: boolean }>({
     action: 'openMultipleTabsAndGroup',
@@ -153,7 +155,7 @@ async function loadSuggestions(q: string): Promise<void> {
     if (showBookmarks && typeof chrome !== 'undefined' && chrome.bookmarks) {
       try {
         const nodes = q
-          ? await chrome.bookmarks.search(q)
+          ? (await chrome.bookmarks.search(q)).slice(0, 50)
           : await chrome.bookmarks.getRecent(10);
         for (const node of nodes) {
           if (!node.url) continue;
@@ -179,7 +181,7 @@ async function loadSuggestions(q: string): Promise<void> {
     const seen = new Set<string>();
     suggestions.value = results
       .filter((item) => {
-        if (!item.url || seen.has(item.url)) return false;
+        if (!item.url || seen.has(item.url) || !isSafeNavigationUrl(item.url)) return false;
         seen.add(item.url);
         return true;
       })
@@ -238,6 +240,7 @@ function hideWrapper(): void {
 }
 
 function openSuggestion(item: SuggestionItem): void {
+  if (!isSafeNavigationUrl(item.url)) return;
   if (settingsStore.settings.openSearchInNewTab !== false) {
     window.open(item.url, '_blank', 'noopener');
   } else {
